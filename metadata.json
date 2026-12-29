@@ -1,0 +1,6 @@
+{
+  "name": "走一段",
+  "description": "清新治愈系城市漫游路线管理与分享应用，支持发现路线、真实记录、逐段整理与AI攻略导入。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

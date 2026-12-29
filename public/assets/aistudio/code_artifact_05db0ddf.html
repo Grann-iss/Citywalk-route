@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>走一段 · 清新治愈系自然手账原型</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* =========================================
+       清新治愈系自然手账设计变量
+       ========================================= */
+    :root {
+      --bg: #FFFFFF;             /* 纯净纯白背景 */
+      --matcha: #B8D96C;         /* 牛油果绿 / 抹茶绿主色 */
+      --matcha-soft: #EEF5DF;    /* 极浅牛油果底色 */
+      --moss: #6B8E23;           /* 深苔绿（大号日期、状态文字） */
+      --moss-dark: #4A6B18;      /* 更深一层苔绿（主按钮文字） */
+      --ink: #1E241E;            /* 暖炭黑主标题 */
+      --muted: #7A827A;          /* 柔和灰说明文字 */
+      --light: #A3ACA3;          /* 极浅提示文字 */
+      --surface-soft: #F6F7F4;   /* 极浅米灰（输入框、轻分隔） */
+      --line: #F0F2EC;           /* 极细分割线 */
+      font-family: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #EFEFE9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 12px;
+      color: var(--ink);
+    }
+
+    /* 手机外壳 390 x 844 */
+    .phone {
+      width: 390px;
+      height: 844px;
+      background: var(--bg);
+      border-radius: 42px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(30, 36, 30, 0.14), 0 0 0 10px #1C1F1C, 0 0 0 12px #363B36;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (max-width: 440px) {
+      body { padding: 0; background: #fff; }
+      .phone {
+        width: 100vw;
+        height: 100dvh;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .desktop-note { display: none; }
+    }
+
+    /* 隐藏滚动条 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* 状态栏 */
+    .status-bar {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 44px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    /* 页面容器 */
+    .view-pane {
+      position: absolute;
+      inset: 0 0 68px 0;
+      overflow-y: auto;
+      background: var(--bg);
+      padding-top: 44px;
+      z-index: 10;
+    }
+    .view-pane.hidden { display: none !important; }
+
+    /* 极简底部导航栏 */
+    .bottom-nav {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 68px;
+      background: rgba(255, 255, 255, 0.98);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-bottom: env(safe-area-inset-bottom, 4px);
+      z-index: 30;
+    }
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--light);
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .nav-btn.active {
+      color: var(--moss);
+      font-weight: 600;
+    }
+    .nav-btn.active svg {
+      stroke: var(--moss);
+      fill: var(--matcha-soft);
+    }
+
+    /* 实景图片容器（无边框、微圆角、优雅渐变兜底） */
+    .photo-box {
+      border-radius: 12px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #E5EDDC 0%, #D3DFC8 100%);
+      position: relative;
+    }
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* 主按钮（牛油果绿） */
+    .btn-matcha {
+      background: var(--matcha);
+      color: #26360D;
+      font-weight: 600;
+      border: 0;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.15s, filter 0.15s;
+    }
+    .btn-matcha:active { transform: scale(0.98); filter: brightness(0.96); }
+
+    /* 全屏二级抽屉 / 弹层 */
+    .drawer-scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(30, 36, 30, 0.32);
+      z-index: 60;
+    }
+    .drawer-scrim.hidden { display: none !important; }
+
+    .drawer-sheet {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      max-height: 88%;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      padding: 12px 20px 28px;
+      z-index: 65;
+    }
+    .drawer-sheet.hidden { display: none !important; }
+
+    /* 全屏定制地图层 */
+    .map-canvas-layer {
+      position: absolute;
+      inset: 0;
+      background: #F4F6F1;
+      z-index: 5;
+      overflow: hidden;
+    }
+    .map-canvas-layer.hidden { display: none !important; }
+
+    .pos-dot {
+      position: absolute;
+      left: 52%; top: 42%;
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: rgba(92, 138, 47, 0.22);
+      transform: translate(-50%, -50%);
+      display: flex; align-items: center; justify-content: center;
+      transition: top 0.4s, left 0.4s;
+    }
+    .pos-dot::after {
+      content: "";
+      width: 11px; height: 11px;
+      border-radius: 50%;
+      background: #5C8A2F;
+      border: 2.5px solid #fff;
+    }
+    .pos-dot.recording { left: 57%; top: 46%; }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      top: 54px; left: 50%;
+      transform: translateX(-50%);
+      background: rgba(30, 36, 30, 0.9);
+      color: #fff;
+      font-size: 12px;
+      padding: 8px 16px;
+      border-radius: 99px;
+      z-index: 99;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .toast.hidden { display: none !important; }
+
+    /* 加载旋转 */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader-ring {
+      width: 38px; height: 38px;
+      border: 3.5px solid var(--matcha-soft);
+      border-top-color: var(--moss);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="phone" id="app">
+    <!-- 状态栏 -->
+    <header class="status-bar">
+      <span>9:41</span>
+      <div class="flex items-center gap-1.5 opacity-80">
+        <svg width="14" height="10" viewBox="0 0 14 10" fill="currentColor"><rect x="0" y="6" width="2.5" height="4" rx="0.5"/><rect x="3.8" y="4" width="2.5" height="6" rx="0.5"/><rect x="7.6" y="2" width="2.5" height="8" rx="0.5"/><rect x="11.4" y="0" width="2.5" height="10" rx="0.5"/></svg>
+        <svg width="19" height="10" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="18" height="10" rx="2"/><rect x="3" y="3" width="12" height="6" rx="0.8" fill="currentColor"/><path d="M21 4v4" stroke-linecap="round"/></svg>
+      </div>
+    </header>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- =====================================
+         视图 1：探索 / 首页（画册感 + 无边框图文）
+         ===================================== -->
+    <section id="viewExplore" class="view-pane px-4 pb-8">
+      <!-- 顶部极简文字 Tab + 细长胶囊搜索框 -->
+      <div class="flex items-center justify-between gap-3 pt-2 pb-3">
+        <div class="flex items-baseline gap-4 shrink-0">
+          <button data-top-tab="routes" class="top-tab text-[19px] font-bold text-[#1E241E] transition">发现路线</button>
+          <button data-top-tab="shares" class="top-tab text-[15px] font-medium text-[#A3ACA3] transition">用户分享</button>
+        </div>
+        <div class="flex-1 max-w-[146px] h-8 bg-[#F6F7F4] rounded-full px-3 flex items-center gap-1.5">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8C948C" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="searchInput" type="text" placeholder="搜索城市角落" class="w-full bg-transparent text-[11px] outline-none text-[#1E241E] placeholder-[#A3ACA3]">
+        </div>
+      </div>
+
+      <!-- 次级牛油果绿筛选胶囊 -->
+      <div class="flex items-center gap-2 mb-4">
+        <button data-sub-filter="recommend" class="sub-filter px-3.5 py-1 rounded-full text-[12px] font-semibold transition" style="background: var(--matcha); color: #26360D;">推荐路线</button>
+        <button data-sub-filter="nearby" class="sub-filter px-3.5 py-1 rounded-full text-[12px] font-medium text-[#7A827A] bg-transparent transition">附近热门</button>
+      </div>
+
+      <!-- 发现路线内容区 -->
+      <div id="exploreRoutesContent">
+        <!-- 通栏氛围 Banner -->
+        <div class="photo-box h-[168px] mb-6 cursor-pointer" data-open-route="canal">
+          <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80" alt="城市山野漫步" onerror="this.style.opacity=0">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent flex flex-col justify-end p-4">
+            <span class="text-[10px] tracking-[0.2em] text-white/85 uppercase mb-1">CITYWALK · 杭州</span>
+            <h2 class="text-[19px] font-bold text-white tracking-wide">让脚步重新认识这座城市</h2>
+            <p class="text-[11px] text-white/85 mt-0.5">挑一段下午，把风和街景慢慢走进心里</p>
+          </div>
+        </div>
+
+        <!-- 为你推荐：横向画册流（无边框） -->
+        <div class="flex items-end justify-between mb-3">
+          <div>
+            <h3 class="text-[16px] font-bold text-[#1E241E]">为你推荐</h3>
+            <p class="text-[11px] text-[#A3ACA3] mt-0.5">以下可能是你喜欢的漫步角落</p>
+          </div>
+          <span class="text-[11px] text-[#7A827A]">滑动 ›</span>
+        </div>
+
+        <div id="horizontalGallery" class="flex gap-3 overflow-x-auto no-scrollbar pb-1 mb-7">
+          <!-- 动态渲染 -->
+        </div>
+
+        <!-- 城市切片 / 热门漫游 -->
+        <div class="flex items-end justify-between mb-3">
+          <div>
+            <h3 class="text-[16px] font-bold text-[#1E241E]">拥抱街景</h3>
+            <p class="text-[11px] text-[#A3ACA3] mt-0.5">不赶时间，只看阳光落在墙上的样子</p>
+          </div>
+        </div>
+
+        <div id="editorialPair" class="grid grid-cols-2 gap-3 mb-4">
+          <!-- 动态渲染 -->
+        </div>
+      </div>
+
+      <!-- 用户分享内容区（顶部头像 + 双列无边框瀑布流） -->
+      <div id="exploreSharesContent" class="hidden">
+        <!-- 圆形用户头像排 -->
+        <div class="flex gap-3.5 overflow-x-auto no-scrollbar pb-4 mb-2 border-b border-[#F0F2EC]">
+          <div class="flex flex-col items-center gap-1.5 shrink-0">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" class="w-12 h-12 rounded-full object-cover bg-[#EEF5DF]" alt="听风">
+            <span class="text-[11px] text-[#7A827A]">听风</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5 shrink-0">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80" class="w-12 h-12 rounded-full object-cover bg-[#EEF5DF]" alt="追云">
+            <span class="text-[11px] text-[#7A827A]">追云</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5 shrink-0">
+            <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=120&q=80" class="w-12 h-12 rounded-full object-cover bg-[#EEF5DF]" alt="牧星">
+            <span class="text-[11px] text-[#7A827A]">牧星</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5 shrink-0">
+            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80" class="w-12 h-12 rounded-full object-cover bg-[#EEF5DF]" alt="枕野">
+            <span class="text-[11px] text-[#7A827A]">枕野</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5 shrink-0">
+            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80" class="w-12 h-12 rounded-full object-cover bg-[#EEF5DF]" alt="向林">
+            <span class="text-[11px] text-[#7A827A]">向林</span>
+          </div>
+        </div>
+
+        <h3 class="text-[16px] font-bold text-[#1E241E] mt-3 mb-3">今日热门</h3>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-4">
+            <div class="cursor-pointer" data-open-route="lake">
+              <div class="photo-box h-[182px] mb-2">
+                <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=400&q=80" alt="湖边日落" onerror="this.style.opacity=0">
+              </div>
+              <p class="text-[12px] font-medium text-[#1E241E] leading-snug">张开双臂吹风，湖边的傍晚是最肆意的拥抱</p>
+            </div>
+            <div class="cursor-pointer" data-open-route="coffee">
+              <div class="photo-box h-[142px] mb-2">
+                <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=400&q=80" alt="街角咖啡" onerror="this.style.opacity=0">
+              </div>
+              <p class="text-[12px] font-medium text-[#1E241E] leading-snug">梧桐树影下的拿铁，把周末节奏调慢一倍</p>
+            </div>
+          </div>
+          <div class="space-y-4">
+            <div class="cursor-pointer" data-open-route="canal">
+              <div class="photo-box h-[146px] mb-2">
+                <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=400&q=80" alt="绿野漫步" onerror="this.style.opacity=0">
+              </div>
+              <p class="text-[12px] font-medium text-[#1E241E] leading-snug">在林荫步道里慢慢走，呼吸草木与雨后的清香</p>
+            </div>
+            <div class="cursor-pointer" data-open-route="oldstreet">
+              <div class="photo-box h-[186px] mb-2">
+                <img src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=400&q=80" alt="老街建筑" onerror="this.style.opacity=0">
+              </div>
+              <p class="text-[12px] font-medium text-[#1E241E] leading-snug">并肩走过老街的石板路，沉默里也有温柔</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         视图 2：记录（全屏治愈风浅色地图）
+         ===================================== -->
+    <section id="viewRecordMap" class="map-canvas-layer hidden">
+      <svg viewBox="0 0 390 844" class="w-full h-full object-cover" aria-label="治愈系浅色地图">
+        <!-- 浅灰蓝运河 -->
+        <path d="M-20 120 C75 152 136 86 228 112 S345 150 415 108" fill="none" stroke="#CCE0E4" stroke-width="26"/>
+        <!-- 柔和薄荷绿公园 -->
+        <path d="M26 225 L112 250 L86 346 L8 318 Z" fill="#DDEBD5"/>
+        <path d="M252 316 L338 340 L312 432 L230 404 Z" fill="#DDEBD5"/>
+        <!-- 奶油白街道 -->
+        <path d="M-25 46 L415 186 M-30 226 L425 352 M-30 396 L420 516 M-30 582 L420 706 M58 -30 L-42 890 M190 -30 L80 890 M325 -30 L210 890" fill="none" stroke="#FFFFFF" stroke-width="22"/>
+        <!-- 参考路线虚线 -->
+        <g id="mapRefLine" class="hidden">
+          <path d="M70 198 C108 224 118 258 148 296 S186 356 238 370 S288 424 314 452" fill="none" stroke="#6B8E23" stroke-width="4" stroke-dasharray="7 7" stroke-linecap="round" opacity="0.5"/>
+          <circle cx="70" cy="198" r="7" fill="#fff" stroke="#6B8E23" stroke-width="3"/>
+          <circle cx="314" cy="452" r="7" fill="#6B8E23" stroke="#fff" stroke-width="2"/>
+        </g>
+        <!-- 实际漫步轨迹（深抹茶绿 #5C8A2F） -->
+        <g id="mapActualLine" class="hidden">
+          <path d="M70 198 C102 222 118 256 144 296 S182 352 224 374" fill="none" stroke="#5C8A2F" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="70" cy="198" r="6" fill="#fff" stroke="#5C8A2F" stroke-width="3"/>
+          <circle cx="156" cy="316" r="4.5" fill="#fff" stroke="#5C8A2F" stroke-width="2.5"/>
+        </g>
+      </svg>
+
+      <!-- 极简地标 -->
+      <span class="absolute left-[48px] top-[170px] text-[11px] text-[#6B7466] bg-white/80 px-2 py-0.5 rounded-full">拱宸桥</span>
+      <span class="absolute left-[184px] top-[98px] text-[11px] text-[#5B8188]">运河</span>
+      <span class="absolute right-[48px] top-[270px] text-[11px] text-[#6B7466] bg-white/80 px-2 py-0.5 rounded-full">桥西直街</span>
+
+      <div id="posDot" class="pos-dot"></div>
+
+      <!-- 底部轻量悬浮控制面板 -->
+      <div id="recordPanel" class="absolute left-0 right-0 bottom-[68px] bg-white border-t border-[#F0F2EC] rounded-t-[20px] px-5 pt-4 pb-5 z-20">
+        <!-- 动态渲染 -->
+      </div>
+    </section>
+
+    <!-- =====================================
+         视图 3：AI 攻略解析（情绪日记输入风）
+         ===================================== -->
+    <section id="viewAI" class="view-pane hidden px-5 pb-8">
+      <div class="pt-3 pb-4">
+        <div class="text-[11px] font-semibold tracking-wider text-[#6B8E23] mb-1">AI 漫游助手</div>
+        <h1 class="text-[22px] font-bold text-[#1E241E]">整理你的漫游攻略</h1>
+        <p class="text-[12px] text-[#7A827A] mt-1">选几个喜欢的氛围，粘贴攻略，帮你排成轻松的路线。</p>
+      </div>
+
+      <!-- 氛围标签（参考情绪日记页） -->
+      <div class="mb-5">
+        <div class="text-[12px] font-semibold text-[#1E241E] mb-2.5">这次想怎么走？</div>
+        <div id="aiMoodChips" class="flex flex-wrap gap-2">
+          <!-- 动态渲染 -->
+        </div>
+      </div>
+
+      <!-- 输入状态区 -->
+      <div id="aiInputArea">
+        <div class="bg-[#F6F7F4] rounded-[14px] p-4 mb-3">
+          <textarea id="aiGuideInput" class="w-full h-36 bg-transparent text-[13px] leading-relaxed text-[#1E241E] placeholder-[#A3ACA3] outline-none resize-none" placeholder="写下或粘贴攻略内容，例如：下午从拱宸桥出发，逛桥西直街，再去运河边坐水上巴士..."></textarea>
+          <div class="flex items-center justify-between pt-2 border-t border-[#E8EBE3]">
+            <button id="aiUploadMock" class="w-10 h-10 rounded-[10px] bg-white text-[#7A827A] flex items-center justify-center text-xl hover:text-[#6B8E23] transition" title="模拟上传截图">+</button>
+            <button id="aiExampleBtn" class="text-[12px] font-medium text-[#6B8E23]">填入示例攻略</button>
+          </div>
+        </div>
+        <button id="aiGenerateBtn" class="btn-matcha w-full py-3.5 text-[15px] mt-2">生成我的漫游计划</button>
+      </div>
+
+      <!-- 加载中状态 -->
+      <div id="aiLoadingArea" class="hidden py-14 flex flex-col items-center justify-center text-center">
+        <div class="loader-ring mb-4"></div>
+        <div class="text-[15px] font-semibold text-[#1E241E]">正在整理路线点位...</div>
+        <div class="text-[11px] text-[#7A827A] mt-1">为你挑选合适的顺序与停留节奏</div>
+      </div>
+
+      <!-- 解析结果（可调整时间轴卡片） -->
+      <div id="aiResultArea" class="hidden">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-[12px] font-semibold text-[#6B8E23]">已生成 5 个点位 · 可上下调整</span>
+          <button id="aiResetBtn" class="text-[12px] text-[#7A827A]">重新输入</button>
+        </div>
+        <div id="aiTimelineList" class="space-y-0 mb-5"></div>
+        <button id="aiUseRouteBtn" class="btn-matcha w-full py-3.5 text-[15px]">设为参考路线去出发</button>
+      </div>
+    </section>
+
+    <!-- =====================================
+         视图 4：档案 / 我的（健康档案 + 情绪日历 + 手账时间轴）
+         ===================================== -->
+    <section id="viewMine" class="view-pane hidden px-4 pb-8">
+      <!-- 顶部治愈系漫游档案卡 -->
+      <div class="relative mt-4 mb-5 pt-6">
+        <!-- 可爱的极简漫步小角色 SVG 插画 -->
+        <svg width="78" height="44" viewBox="0 0 78 44" class="mx-auto -mb-2 relative z-10" aria-hidden="true">
+          <path d="M12 42 C12 18, 66 18, 66 42 Z" fill="#B8D96C"/>
+          <circle cx="28" cy="24" r="3.5" fill="#4A6B18"/>
+          <circle cx="50" cy="24" r="3.5" fill="#4A6B18"/>
+          <path d="M35 30 Q39 34 43 30" fill="none" stroke="#4A6B18" stroke-width="2" stroke-linecap="round"/>
+          <path d="M16 14 L22 20 M62 14 L56 20" stroke="#B8D96C" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <div class="bg-[#F6F8F1] rounded-[18px] px-5 pt-5 pb-4 text-center relative">
+          <div class="text-[12px] text-[#6B8E23] font-medium">与城市相遇的</div>
+          <div class="text-[36px] font-bold text-[#1E241E] leading-tight my-1">18<span class="text-[14px] font-normal text-[#7A827A] ml-1">天</span></div>
+          <div class="inline-block px-4 py-1 rounded-full text-[11px] font-semibold text-[#26360D]" style="background: var(--matcha);">累计漫步 42.6 km · 收集 9 个角落</div>
+        </div>
+      </div>
+
+      <!-- 轻量化漫步日历 -->
+      <div class="mb-6 px-1">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-[15px] font-bold text-[#1E241E]">2026年12月</h2>
+          <span class="text-[11px] text-[#7A827A]">点亮 6 次漫步</span>
+        </div>
+        <div class="grid grid-cols-7 gap-y-2.5 text-center text-[11px] text-[#A3ACA3]">
+          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+          <!-- 几格带可爱表情气泡的日期 -->
+          <span class="py-1">1</span>
+          <span class="py-1">2</span>
+          <span class="w-7 h-7 mx-auto rounded-full bg-[#B8D96C] text-[#26360D] flex items-center justify-center font-bold text-[10px]">☺</span>
+          <span class="py-1">4</span>
+          <span class="py-1">5</span>
+          <span class="w-7 h-7 mx-auto rounded-full bg-[#FFE28A] text-[#5C4810] flex items-center justify-center font-bold text-[10px]">◡</span>
+          <span class="py-1">7</span>
+          <span class="py-1">8</span>
+          <span class="w-7 h-7 mx-auto rounded-full bg-[#CDE6F5] text-[#285069] flex items-center justify-center font-bold text-[10px]">˘</span>
+          <span class="py-1">10</span>
+          <span class="py-1">11</span>
+          <span class="w-7 h-7 mx-auto rounded-full bg-[#B8D96C] text-[#26360D] flex items-center justify-center font-bold text-[10px]">☺</span>
+          <span class="py-1">13</span>
+          <span class="py-1">14</span>
+        </div>
+      </div>
+
+      <!-- 足迹手账时间轴 -->
+      <div class="px-1">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-[15px] font-bold text-[#1E241E]">足迹手账</h2>
+          <span class="text-[11px] text-[#A3ACA3]">留住每一次吹风</span>
+        </div>
+        <div id="journalList" class="space-y-6">
+          <!-- 动态渲染 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         极简底部四栏导航
+         ===================================== -->
+    <nav id="bottomNav" class="bottom-nav">
+      <button class="nav-btn active" data-tab="explore">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>探索</span>
+      </button>
+      <button class="nav-btn" data-tab="record">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        <span>记录</span>
+      </button>
+      <button class="nav-btn" data-tab="ai">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+        <span>AI攻略</span>
+      </button>
+      <button class="nav-btn" data-tab="mine">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>档案</span>
+      </button>
+    </nav>
+
+    <!-- =====================================
+         全局遮罩 & 抽屉（路线详情 / 记一下）
+         ===================================== -->
+    <div id="scrim" class="drawer-scrim hidden"></div>
+    <div id="detailDrawer" class="drawer-sheet hidden"></div>
+    <div id="noteDrawer" class="drawer-sheet hidden">
+      <div class="w-9 h-1 bg-[#E5E7E2] rounded-full mx-auto mb-4"></div>
+      <h3 class="text-[17px] font-bold text-[#1E241E] mb-1">记一下此刻</h3>
+      <p class="text-[11px] text-[#7A827A] mb-3">当前位于 · 桥西直街附近</p>
+      <textarea id="noteTextInput" class="w-full h-24 bg-[#F6F7F4] rounded-[12px] p-3.5 text-[13px] outline-none resize-none mb-4" placeholder="写下刚刚看到的小风景或心情..."></textarea>
+      <button id="saveNoteBtn" class="btn-matcha w-full py-3 text-[14px]">保存进足迹手账</button>
+    </div>
+  </div>
+
+  <div class="desktop-note mt-4 text-xs text-[#7A827A]">
+    清新治愈系自然手账风格 · 纯白无边框画册 · 点击「探索 / 记录 / AI攻略 / 档案」切换体验
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+
+    const routesData = {
+      canal: {
+        id: 'canal',
+        title: '运河边吹吹风',
+        sub: '看水流过桥洞和老屋檐',
+        dist: '3.6 km',
+        time: '约 1.5 小时',
+        img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80',
+        nodes: [
+          { name: '拱宸桥', tip: '清晨光线最柔和，适合拍桥影' },
+          { name: '桥西直街', tip: '逛逛手工陶瓷店与旧书铺' },
+          { name: '水上巴士码头', tip: '吹着风坐一程慢船' }
+        ]
+      },
+      lake: {
+        id: 'lake',
+        title: '湖滨落日慢走',
+        sub: '等一场橘子汽水色的晚霞',
+        dist: '2.8 km',
+        time: '约 1 小时',
+        img: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=600&q=80',
+        nodes: [
+          { name: '湖滨一公园', tip: '沿着水岸长廊慢慢走' },
+          { name: '柳浪闻莺', tip: '树荫浓密，听风吹过树叶' },
+          { name: '南山路', tip: '天黑前亮起温暖的街灯' }
+        ]
+      },
+      coffee: {
+        id: 'coffee',
+        title: '梧桐街区咖啡',
+        sub: '把周末午后泡在香气里',
+        dist: '2.2 km',
+        time: '约 50 分钟',
+        img: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80',
+        nodes: [
+          { name: '五柳巷', tip: '安静的小巷和临河茶座' },
+          { name: '独立咖啡馆', tip: '点一杯手冲坐在窗边发呆' },
+          { name: '河坊街', tip: '烟火气收尾' }
+        ]
+      },
+      oldstreet: {
+        id: 'oldstreet',
+        title: '老城石板小巷',
+        sub: '听见城市慢下来的呼吸',
+        dist: '3.1 km',
+        time: '约 1.2 小时',
+        img: 'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=600&q=80',
+        nodes: [
+          { name: '十五奎巷', tip: '抬头就是老屋瓦片与飞檐' },
+          { name: '晓霞弄', tip: '斑驳光影非常适合胶片感抓拍' }
+        ]
+      }
+    };
+
+    const state = {
+      tab: 'explore',
+      selectedRoute: null,
+      recording: false,
+      seconds: 1578,
+      aiMoods: new Set(['吹风', '喝咖啡']),
+      aiPoints: [
+        { name: '拱宸桥东侧', note: '从桥头开始看晨光', enabled: true },
+        { name: '桥西直街', note: '慢逛老街手作小店', enabled: true },
+        { name: '街角手冲咖啡', note: '歇脚坐 20 分钟', enabled: true },
+        { name: '运河公园草坪', note: '适合吹风听歌', enabled: true },
+        { name: '水上巴士码头', note: '乘船结束漫步', enabled: true }
+      ],
+      journals: [
+        {
+          date: '12/26', day: '周六', time: '16:20',
+          title: '湖滨落日慢走', mood: '开心',
+          text: '傍晚的风吹在脸上特别舒服，湖面像洒了一层碎金子。',
+          img: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=300&q=80'
+        },
+        {
+          date: '12/20', day: '周日', time: '14:05',
+          title: '梧桐街区咖啡', mood: '放松',
+          text: '阳光透过树叶落在纸杯上，今天什么也没赶，只是慢慢走。',
+          img: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=300&q=80'
+        }
+      ]
+    };
+
+    let timer = null;
+
+    function toast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toast.h);
+      toast.h = setTimeout(() => t.classList.add('hidden'), 2000);
+    }
+
+    function fmt(s) {
+      return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60]
+        .map(v => String(v).padStart(2, '0')).join(':');
+    }
+
+    // 底部导航切换
+    function switchTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      $('viewExplore').classList.toggle('hidden', tab !== 'explore');
+      $('viewRecordMap').classList.toggle('hidden', tab !== 'record');
+      $('viewAI').classList.toggle('hidden', tab !== 'ai');
+      $('viewMine').classList.toggle('hidden', tab !== 'mine');
+      if (tab === 'record') renderRecordPanel();
+      if (tab === 'mine') renderJournal();
+    }
+    document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+    // 探索页顶部文字 Tab 切换
+    document.querySelectorAll('.top-tab').forEach(b => {
+      b.onclick = () => {
+        const t = b.dataset.topTab;
+        document.querySelectorAll('.top-tab').forEach(btn => {
+          const active = btn.dataset.topTab === t;
+          btn.className = active
+            ? 'top-tab text-[19px] font-bold text-[#1E241E] transition'
+            : 'top-tab text-[15px] font-medium text-[#A3ACA3] transition';
+        });
+        $('exploreRoutesContent').classList.toggle('hidden', t !== 'routes');
+        $('exploreSharesContent').classList.toggle('hidden', t !== 'shares');
+      };
+    });
+
+    // 次级筛选胶囊
+    document.querySelectorAll('.sub-filter').forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll('.sub-filter').forEach(btn => {
+          const active = btn === b;
+          btn.style.background = active ? 'var(--matcha)' : 'transparent';
+          btn.style.color = active ? '#26360D' : '#7A827A';
+          btn.className = active
+            ? 'sub-filter px-3.5 py-1 rounded-full text-[12px] font-semibold transition'
+            : 'sub-filter px-3.5 py-1 rounded-full text-[12px] font-medium transition';
+        });
+      };
+    });
+
+    // 渲染探索页无边框画册
+    function renderExplore() {
+      const list = [routesData.lake, routesData.coffee, routesData.canal];
+      $('horizontalGallery').innerHTML = list.map(r => `
+        <div class="w-[126px] shrink-0 cursor-pointer" data-open-route="${r.id}">
+          <div class="photo-box h-[126px] mb-2">
+            <img src="${r.img}" alt="${r.title}" onerror="this.style.opacity=0">
+          </div>
+          <div class="text-[13px] font-semibold text-[#1E241E] truncate">${r.title}</div>
+          <div class="text-[10px] text-[#A3ACA3] truncate mt-0.5">${r.sub}</div>
+        </div>
+      `).join('');
+
+      $('editorialPair').innerHTML = [routesData.oldstreet, routesData.canal].map(r => `
+        <div class="cursor-pointer" data-open-route="${r.id}">
+          <div class="photo-box h-[156px] mb-2">
+            <img src="${r.img}" alt="${r.title}" onerror="this.style.opacity=0">
+          </div>
+          <div class="text-[13px] font-semibold text-[#1E241E]">${r.title}</div>
+          <div class="text-[10px] text-[#A3ACA3] mt-0.5">${r.sub}</div>
+        </div>
+      `).join('');
+    }
+
+    // 打开路线详情抽屉
+    document.body.addEventListener('click', e => {
+      const el = e.target.closest('[data-open-route]');
+      if (!el) return;
+      const r = routesData[el.dataset.openRoute] || routesData.canal;
+      $('detailDrawer').innerHTML = `
+        <div class="w-9 h-1 bg-[#E5E7E2] rounded-full mx-auto mb-4"></div>
+        <div class="photo-box h-[160px] mb-4">
+          <img src="${r.img}" alt="${r.title}" onerror="this.style.opacity=0">
+        </div>
+        <h2 class="text-[20px] font-bold text-[#1E241E]">${r.title}</h2>
+        <p class="text-[12px] text-[#7A827A] mt-1">${r.sub} · ${r.dist} · ${r.time}</p>
+        <div class="my-5 space-y-3 pl-2">
+          ${r.nodes.map((n, i) => `
+            <div class="relative pl-5 border-l-2 border-[#EEF5DF] pb-1">
+              <span class="absolute -left-[6px] top-1 w-2.5 h-2.5 rounded-full bg-[#B8D96C]"></span>
+              <div class="text-[13px] font-semibold text-[#1E241E]">${i + 1}. ${n.name}</div>
+              <div class="text-[11px] text-[#7A827A] mt-0.5">${n.tip}</div>
+            </div>
+          `).join('')}
+        </div>
+        <button id="useDetailRouteBtn" class="btn-matcha w-full py-3.5 text-[15px]">参考这条路线出发</button>
+      `;
+      $('scrim').classList.remove('hidden');
+      $('detailDrawer').classList.remove('hidden');
+      $('useDetailRouteBtn').onclick = () => {
+        state.selectedRoute = r;
+        closeDrawers();
+        switchTab('record');
+        toast('已设为本次参考路线');
+      };
+    });
+
+    function closeDrawers() {
+      $('scrim').classList.add('hidden');
+      $('detailDrawer').classList.add('hidden');
+      $('noteDrawer').classList.add('hidden');
+    }
+    $('scrim').onclick = closeDrawers;
+
+    // 渲染记录页底部面板
+    function renderRecordPanel() {
+      $('mapRefLine').classList.toggle('hidden', !state.selectedRoute);
+      $('mapActualLine').classList.toggle('hidden', !state.recording);
+      $('posDot').classList.toggle('recording', state.recording);
+
+      if (!state.recording) {
+        $('recordPanel').innerHTML = `
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-[17px] font-bold text-[#1E241E]">记录一次城市漫游</h2>
+            ${state.selectedRoute ? `<button id="clearRefBtn" class="text-[11px] text-[#7A827A]">清除</button>` : ''}
+          </div>
+          ${state.selectedRoute ? `
+            <div class="bg-[#EEF5DF] rounded-[12px] px-3.5 py-2.5 mb-3 flex items-center justify-between">
+              <div>
+                <div class="text-[13px] font-semibold text-[#4A6B18]">${state.selectedRoute.title}</div>
+                <div class="text-[10px] text-[#6B8E23]">${state.selectedRoute.dist} · ${state.selectedRoute.time}</div>
+              </div>
+              <span class="text-[11px] text-[#6B8E23]">参考中</span>
+            </div>
+          ` : `
+            <button id="pickFromExploreBtn" class="w-full text-left bg-[#F6F7F4] rounded-[12px] px-3.5 py-2.5 mb-3 text-[12px] text-[#7A827A] flex items-center justify-between">
+              <span>可选：去探索页挑一条参考路线</span>
+              <span>›</span>
+            </button>
+          `}
+          <button id="startRecBtn" class="btn-matcha w-full py-3.5 text-[15px]">开始记录</button>
+        `;
+        $('startRecBtn').onclick = () => {
+          state.recording = true;
+          clearInterval(timer);
+          timer = setInterval(() => {
+            state.seconds++;
+            const el = $('recTimer');
+            if (el) el.textContent = fmt(state.seconds);
+          }, 1000);
+          renderRecordPanel();
+        };
+        if ($('clearRefBtn')) $('clearRefBtn').onclick = () => { state.selectedRoute = null; renderRecordPanel(); };
+        if ($('pickFromExploreBtn')) $('pickFromExploreBtn').onclick = () => switchTab('explore');
+      } else {
+        $('recordPanel').innerHTML = `
+          <div class="flex items-center justify-between mb-3">
+            <div class="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#6B8E23]">
+              <span class="w-2 h-2 rounded-full bg-[#6B8E23] animate-pulse"></span>漫步记录中
+            </div>
+            <span class="text-[11px] text-[#A3ACA3]">实际轨迹绘制中</span>
+          </div>
+          <div class="flex items-baseline justify-between mb-4 px-1">
+            <div>
+              <div id="recTimer" class="text-[28px] font-bold text-[#1E241E] tabular-nums leading-none">${fmt(state.seconds)}</div>
+              <div class="text-[10px] text-[#A3ACA3] mt-1">已用时间</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[22px] font-bold text-[#1E241E] leading-none">1.8<span class="text-[12px] font-normal text-[#7A827A] ml-0.5">km</span></div>
+              <div class="text-[10px] text-[#A3ACA3] mt-1">漫步距离</div>
+            </div>
+          </div>
+          <div class="flex gap-2.5">
+            <button id="openNoteBtn" class="flex-1 py-3 rounded-[12px] bg-[#EEF5DF] text-[#4A6B18] text-[13px] font-semibold">✎ 记一下</button>
+            <button id="stopRecBtn" class="flex-1 py-3 rounded-[12px] bg-[#F6F7F4] text-[#1E241E] text-[13px] font-semibold">结束并存入手账</button>
+          </div>
+        `;
+        $('openNoteBtn').onclick = () => {
+          $('scrim').classList.remove('hidden');
+          $('noteDrawer').classList.remove('hidden');
+        };
+        $('stopRecBtn').onclick = () => {
+          clearInterval(timer);
+          state.recording = false;
+          state.journals.unshift({
+            date: '12/27', day: '周日', time: '09:41',
+            title: state.selectedRoute ? state.selectedRoute.title : '沿运河随走',
+            mood: '轻松',
+            text: '刚刚完成了一段自由漫游，心情很轻盈。',
+            img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=300&q=80'
+          });
+          toast('已保存进「档案 - 足迹手账」');
+          switchTab('mine');
+        };
+      }
+    }
+
+    $('saveNoteBtn').onclick = () => {
+      const txt = $('noteTextInput').value.trim();
+      state.journals.unshift({
+        date: '12/27', day: '周日', time: '09:42',
+        title: '途中随手记', mood: '开心',
+        text: txt || '拍下了路边一棵很温柔的树。',
+        img: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=300&q=80'
+      });
+      $('noteTextInput').value = '';
+      closeDrawers();
+      toast('已保存进足迹手账');
+    };
+
+    // AI 攻略页
+    function renderAIMoods() {
+      const moods = ['吹风', '看展', '喝咖啡', '老街', '日落', '发呆'];
+      $('aiMoodChips').innerHTML = moods.map(m => {
+        const active = state.aiMoods.has(m);
+        return `<button data-mood="${m}" class="px-3.5 py-1.5 rounded-full text-[12px] font-medium transition ${
+          active ? 'bg-[#B8D96C] text-[#26360D] font-semibold' : 'bg-[#F6F7F4] text-[#7A827A]'
+        }">${m}</button>`;
+      }).join('');
+    }
+    $('aiMoodChips').onclick = e => {
+      const b = e.target.closest('[data-mood]');
+      if (!b) return;
+      const m = b.dataset.mood;
+      state.aiMoods.has(m) ? state.aiMoods.delete(m) : state.aiMoods.add(m);
+      renderAIMoods();
+    };
+    $('aiExampleBtn').onclick = () => {
+      $('aiGuideInput').value = '下午从拱宸桥东侧出发，沿着桥西直街慢慢逛，找一家街角手冲咖啡坐一会，再去运河公园草坪吹风，最后从水上巴士码头乘船结束。';
+    };
+    $('aiUploadMock').onclick = () => toast('已模拟添加攻略截图');
+    $('aiGenerateBtn').onclick = () => {
+      $('aiInputArea').classList.add('hidden');
+      $('aiLoadingArea').classList.remove('hidden');
+      setTimeout(() => {
+        $('aiLoadingArea').classList.add('hidden');
+        $('aiResultArea').classList.remove('hidden');
+        renderAITimeline();
+      }, 900);
+    };
+    $('aiResetBtn').onclick = () => {
+      $('aiResultArea').classList.add('hidden');
+      $('aiInputArea').classList.remove('hidden');
+    };
+
+    function renderAITimeline() {
+      $('aiTimelineList').innerHTML = state.aiPoints.map((p, i) => `
+        <div class="relative pl-6 pb-4 border-l-2 ${i === state.aiPoints.length - 1 ? 'border-transparent' : 'border-[#EEF5DF]'} ${p.enabled ? '' : 'opacity-40'}">
+          <span class="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#B8D96C]"></span>
+          <div class="flex items-center justify-between gap-2 bg-[#F6F7F4] rounded-[12px] px-3 py-2.5">
+            <div class="min-w-0">
+              <div class="text-[13px] font-semibold text-[#1E241E] truncate">${i + 1}. ${p.name}</div>
+              <div class="text-[10px] text-[#7A827A] truncate">${p.note}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button data-up="${i}" class="w-6 h-6 rounded-full bg-white text-[10px]">↑</button>
+              <button data-down="${i}" class="w-6 h-6 rounded-full bg-white text-[10px]">↓</button>
+              <button data-tog="${i}" class="w-6 h-6 rounded-full text-[11px] font-bold ${p.enabled ? 'bg-[#B8D96C] text-[#26360D]' : 'bg-white text-[#A3ACA3]'}">${p.enabled ? '✓' : '+'}</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+    $('aiTimelineList').onclick = e => {
+      const up = e.target.closest('[data-up]');
+      const down = e.target.closest('[data-down]');
+      const tog = e.target.closest('[data-tog]');
+      if (up) {
+        const i = +up.dataset.up;
+        if (i > 0) { [state.aiPoints[i - 1], state.aiPoints[i]] = [state.aiPoints[i], state.aiPoints[i - 1]]; renderAITimeline(); }
+      }
+      if (down) {
+        const i = +down.dataset.down;
+        if (i < state.aiPoints.length - 1) { [state.aiPoints[i + 1], state.aiPoints[i]] = [state.aiPoints[i], state.aiPoints[i + 1]]; renderAITimeline(); }
+      }
+      if (tog) {
+        const i = +tog.dataset.tog;
+        state.aiPoints[i].enabled = !state.aiPoints[i].enabled;
+        renderAITimeline();
+      }
+    };
+    $('aiUseRouteBtn').onclick = () => {
+      state.selectedRoute = {
+        id: 'ai',
+        title: 'AI 整理的运河漫步',
+        dist: '3.4 km',
+        time: '约 1.5 小时'
+      };
+      toast('已保存并设为参考路线');
+      switchTab('record');
+    };
+
+    // 渲染档案页手账时间轴
+    function renderJournal() {
+      $('journalList').innerHTML = state.journals.map(j => `
+        <div class="flex gap-3">
+          <div class="w-[62px] shrink-0 pt-0.5">
+            <div class="text-[19px] font-bold text-[#6B8E23] leading-none">${j.date}</div>
+            <div class="text-[10px] text-[#A3ACA3] mt-1">${j.day}</div>
+            <div class="text-[10px] text-[#A3ACA3] mt-2">${j.time}</div>
+          </div>
+          <div class="flex-1 min-w-0 pb-4 border-b border-[#F0F2EC]">
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="text-[14px] font-bold text-[#1E241E]">${j.title}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#EEF5DF] text-[#4A6B18]">${j.mood}</span>
+            </div>
+            <p class="text-[12px] text-[#7A827A] leading-relaxed mb-2.5">${j.text}</p>
+            <div class="photo-box h-[96px] w-[148px]">
+              <img src="${j.img}" alt="${j.title}" onerror="this.style.opacity=0">
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 初始化
+    renderExplore();
+    renderAIMoods();
+    renderJournal();
+  </script>
+</body>
+</html>

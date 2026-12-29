@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>走一段 · 出发与记录原型</title>
+  <style>
+    :root{font-family:"Noto Sans SC","Microsoft YaHei",Roboto,sans-serif;color:#1b2b28;background:#e9eeeb;font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,input,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #67b8e6;outline-offset:2px}.app{width:390px;height:844px;margin:24px auto;position:relative;overflow:hidden;border-radius:32px;background:#f0f3f0;box-shadow:0 18px 60px #1b2b2829}.map{position:absolute;inset:0;background:#f0f3f0}.map svg{display:block;width:100%;height:100%}.map-label{position:absolute;font-size:12px;color:#687a75}.label-a{left:46px;top:160px}.label-b{left:180px;top:90px}.label-c{right:54px;top:269px}.label-d{right:55px;top:382px}.route-svg{position:absolute;inset:0;pointer-events:none}.route-svg[hidden]{display:none}.map-controls{position:absolute;right:16px;top:42%;display:grid;gap:8px}.map-control{width:48px;height:48px;border:0;border-radius:16px;background:white;box-shadow:0 3px 14px #22392f1c;color:#1b2b28;font-size:23px}.position{position:absolute;left:52%;top:41%;width:30px;height:30px;border-radius:50%;background:#3989e642;display:grid;place-items:center;transition:left .3s,top .3s}.position:after{content:"";width:13px;height:13px;border:3px solid white;border-radius:50%;background:#3989e6}.position.recording{left:54%;top:48%}.position.recording:before{content:"";position:absolute;left:21px;top:0;border-left:9px solid #3989e6;border-top:5px solid transparent;border-bottom:5px solid transparent;transform:rotate(-35deg)}.status{position:absolute;top:0;left:0;right:0;height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:12px;font-weight:600;z-index:2}.panel{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;padding:8px 24px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -8px 26px #1b2b2819;z-index:3;transition:height .25s}.panel.free{height:312px}.panel.reference{height:400px}.panel.record{height:286px}.panel.record.expanded{height:490px}.panel.pause{height:294px}.handle{width:100%;height:30px;border:0;background:transparent;display:grid;place-items:start center;padding-top:12px}.handle:before{content:"";width:36px;height:4px;border-radius:4px;background:#c9d3ce}.panel h1{font-size:22px;line-height:1.3;margin:7px 0 13px;font-weight:600}.subtle{color:#667772;font-size:12px}.label{font-size:12px;color:#667772;margin:0 0 7px}.mode{display:flex;padding:4px;border-radius:16px;background:#f5f7f5;margin-bottom:8px}.mode button{width:50%;height:44px;border:0;border-radius:13px;background:transparent;color:#667772}.mode button.active,.direction button.active{background:#e5f4ed;color:#237c5d;font-weight:600}.text-row{width:100%;height:44px;display:flex;align-items:center;justify-content:space-between;border:0;background:transparent;color:#237c5d;padding:0;text-align:left;font-size:14px}.primary,.secondary{width:100%;min-height:54px;border:0;border-radius:15px;font-size:16px;font-weight:600}.primary{background:#2c8b69;color:white}.secondary{background:#e5f4ed;color:#237c5d}.hint{font-size:11px;color:#667772;margin:8px 0 0}.route-card{background:#f5f7f5;border-radius:16px;padding:14px 16px;margin-bottom:8px}.route-card b{font-size:17px}.route-card p{font-size:12px;color:#667772;margin:7px 0 0}.direction{display:flex;gap:8px;margin-bottom:8px}.direction button{height:44px;width:50%;border:0;border-radius:14px;color:#667772;background:#f5f7f5}.reference .secondary{margin-bottom:8px}.record-top{display:flex;align-items:center;justify-content:space-between;height:30px}.live{font-size:17px;font-weight:600;color:#2c8b69}.live:before{content:"";display:inline-block;width:13px;height:13px;background:#2c8b69;border-radius:50%;margin-right:9px}.stats{display:flex;justify-content:space-around;margin:13px 0 7px}.stat{text-align:center;min-width:92px}.stat b{display:block;font-size:19px;font-weight:600;white-space:nowrap}.stat span{font-size:11px;color:#667772}.stat button{border:0;background:transparent;padding:0;color:inherit}.speed{font-size:11px;color:#899691;margin:8px 0 13px}.actions{display:flex;align-items:center;justify-content:space-between}.action{width:88px;height:62px;border:0;background:transparent;display:grid;place-items:center;color:#1b2b28;font-size:13px}.action strong{display:block;font-size:23px;line-height:1.1;color:#2c8b69}.round{width:68px;height:68px;border:0;border-radius:50%;background:#2c8b69;color:#fff;font-size:26px;font-weight:600}.expanded-content{display:none}.expanded .expanded-content{display:block}.expanded .compact-content{display:none}.expanded-content h2{font-size:16px;margin:15px 0 8px}.segment{font-size:13px;padding:6px 0}.record-card{display:flex;gap:10px;align-items:center;background:#f5f7f5;border-radius:14px;padding:9px 12px;margin:8px 0;font-size:13px}.thumb{width:42px;height:42px;border-radius:11px;background:#dff0e7;display:grid;place-items:center;color:#2c8b69;flex:none}.record-card small{display:block;color:#667772;font-size:11px;margin-top:4px}.pause-actions{display:flex;justify-content:space-between;margin:8px 0}.pause-actions button{height:44px;border:0;background:transparent;color:#237c5d}.pause-actions button:last-child{color:#667772}.dim{position:absolute;inset:0;background:#e2e8e450;pointer-events:none;z-index:1}.scrim{position:absolute;inset:0;background:#13251f66;z-index:5}.drawer{position:absolute;left:0;right:0;bottom:0;background:white;border-radius:26px 26px 0 0;padding:10px 24px calc(24px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 -10px 30px #10251f20}.drawer h2{font-size:23px;margin:12px 0 5px}.drawer p{margin:0 0 14px}.quick{display:flex;gap:10px;margin:14px 0}.quick button{width:33.33%;height:82px;border:0;border-radius:16px;background:#f5f7f5;color:#1b2b28}.quick button.selected{background:#e5f4ed;color:#237c5d}.quick span{display:block;font-size:23px;margin-bottom:4px}.drawer textarea{width:100%;height:104px;border:1px solid #dce6e0;border-radius:16px;padding:13px 15px;resize:none;outline:none}.place-chip{height:48px;display:flex;align-items:center;padding:0 12px;border-radius:13px;background:#e5f4ed;color:#237c5d;font-size:13px;margin:12px 0}.photo-preview{max-width:100%;max-height:92px;border-radius:10px;display:block;margin:8px 0}.drawer .secondary{margin:9px 0}.text-button{height:44px;width:100%;border:0;background:transparent;color:#237c5d}.note-meta{font-size:13px;color:#667772}.toast{position:absolute;left:35px;right:35px;bottom:380px;padding:12px 16px;border-radius:14px;background:#1b2b28;color:#fff;text-align:center;font-size:13px;z-index:10;box-shadow:0 6px 20px #10251f40}.hidden{display:none!important}@media(max-width:430px){.app{width:100%;height:100dvh;min-height:690px;margin:0;border-radius:0;box-shadow:none}.panel.free{height:315px}.panel.reference{height:403px}}
+  </style>
+  <style>
+    .panel.with-route{height:350px}
+    .selected-route{width:100%;min-height:98px;border:0;border-radius:16px;background:#f5f7f5;text-align:left;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;color:#1b2b28;margin:4px 0 9px}
+    .selected-route b,.selected-route small{display:block}.selected-route b{font-size:15px}.selected-route small{font-size:11px;color:#667772;margin-top:7px}.selected-route em{font-size:12px;color:#237c5d;font-style:normal;white-space:nowrap}
+    .picker{position:absolute;inset:0;z-index:4;background:#f8faf8;display:flex;flex-direction:column;padding:38px 18px 16px}
+    .picker-header{display:flex;align-items:center;gap:10px}.picker-header button{width:44px;height:44px;border:0;background:transparent;font-size:25px;color:#1b2b28}.picker h1{font-size:23px;margin:0}
+    .picker input{width:100%;height:48px;border:1px solid #e0e8e2;background:white;border-radius:15px;padding:0 15px;margin:15px 0}
+    .picker h2{font-size:15px;margin:15px 0 9px}.picker-filter{display:flex;gap:8px}.picker-filter button{height:42px;padding:0 13px;border:0;border-radius:22px;background:#edf1ed;color:#53645e;font-size:13px}.picker-filter button.active{background:#e1f1e9;color:#237c5d;font-weight:600}
+    .picker-list{flex:1;overflow:auto;margin-top:10px}.route-option{display:block;width:100%;min-height:104px;background:white;border:0;border-radius:16px;text-align:left;padding:14px;margin:9px 0;color:#1b2b28}.route-option b,.route-option small,.route-option span{display:block}.route-option b{font-size:15px}.route-option small{color:#667772;font-size:12px;margin:7px 0}.route-option span{font-size:11px;color:#258364}.route-option.draft span{color:#916943}.picker-footer-actions{display:flex;gap:8px;border-top:1px solid #e0e8e2;padding-top:8px}.picker-footer{height:48px;flex:1;border:0;border-radius:13px;background:#edf4ef;color:#237c5d;font-size:13px}.picker-footer.primary-entry{background:#e1f1e9;font-weight:600}
+    .recent-routes{display:flex;gap:8px}.recent-routes button{width:50%;min-height:59px;padding:9px 11px;border:0;border-radius:13px;background:#e8f3ed;color:#237c5d;text-align:left;font-size:12px}.recent-routes small{display:block;color:#667772;margin-top:3px}
+    .flow-result{position:absolute;inset:0;z-index:4;background:#f8faf8;padding:55px 24px}.flow-result h1{font-size:24px}.flow-result p{color:#667772;font-size:14px;line-height:1.6}.flow-result .primary{margin-top:20px}
+    @media(max-width:430px){.panel.with-route{height:350px}.picker{padding-top:calc(38px + env(safe-area-inset-top))}}
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="map" aria-label="示意城市街道地图">
+      <svg viewBox="0 0 390 844" aria-hidden="true"><path d="M-10 107 C90 140 135 82 227 102 S345 142 410 102" fill="none" stroke="#b9dde4" stroke-width="27"/><path d="M-20 42 L410 179 M-30 218 L420 345 M-30 389 L414 508 M-30 575 L420 700 M52 -30 L-48 890 M185 -30 L75 890 M321 -30 L205 890 M445 -30 L330 890" fill="none" stroke="#fff" stroke-width="23"/><path d="M-20 42 L410 179 M-30 218 L420 345 M-30 389 L414 508 M-30 575 L420 700 M52 -30 L-48 890 M185 -30 L75 890 M321 -30 L205 890 M445 -30 L330 890" fill="none" stroke="#dce4de" stroke-width="1"/><path d="M26 225 L100 248 L80 340 L8 318 Z M250 333 L326 355 L304 432 L230 410 Z" fill="#ddeddc"/></svg>
+      <span class="map-label label-a">拱宸桥</span><span class="map-label label-b">运河</span><span class="map-label label-c">湖墅南路</span><span class="map-label label-d">街心花园</span>
+      <svg id="referenceRoute" class="route-svg" viewBox="0 0 390 844" aria-label="浅蓝色虚线参考路线" hidden><path d="M68 192 C103 214 110 250 141 290 S177 354 230 365 S285 430 312 455" fill="none" stroke="#7ebbd2" stroke-width="6" stroke-dasharray="9 8" stroke-linecap="round"/><circle cx="68" cy="192" r="10" fill="#fff" stroke="#7ebbd2" stroke-width="4"/><circle cx="230" cy="365" r="7" fill="#fff" stroke="#7ebbd2" stroke-width="3"/><circle cx="312" cy="455" r="10" fill="#fff" stroke="#7ebbd2" stroke-width="4"/></svg>
+      <svg id="actualRoute" class="route-svg" viewBox="0 0 390 844" aria-label="绿色实线实际轨迹" hidden><path d="M68 192 C97 216 112 248 139 290 S175 351 213 357" fill="none" stroke="#2cbe7b" stroke-width="7" stroke-linecap="round"/><circle cx="155" cy="312" r="6" fill="#fff" stroke="#2cbe7b" stroke-width="3"/><circle cx="195" cy="350" r="6" fill="#fff" stroke="#2cbe7b" stroke-width="3"/></svg>
+    </div>
+    <div id="pauseDim" class="dim hidden"></div>
+    <div class="status"><span>9:41</span><span>● ▰</span></div>
+    <div class="position" id="position"></div>
+    <div class="map-controls"><button class="map-control" id="locate" aria-label="回到当前位置">◎</button><button class="map-control" id="layers" aria-label="地图图层">▱</button></div>
+
+    <section class="panel free" id="panel" aria-live="polite"></section>
+    <section id="exploreTab" class="tab-page hidden" aria-label="探索"></section>
+    <section id="mineTab" class="tab-page hidden" aria-label="我的"></section>
+    <nav id="bottomNav" class="bottom-nav" aria-label="主导航">
+      <button data-tab="explore" type="button"><span class="nav-icon">◇</span>探索</button>
+      <button data-tab="record" type="button" class="active" aria-current="page"><span class="nav-icon">◎</span>记录</button>
+      <button data-tab="mine" type="button"><span class="nav-icon">◯</span>我的</button>
+    </nav>
+    <section id="routePicker" class="picker hidden" aria-label="选择参考路线"></section>
+    <section id="flowResult" class="flow-result hidden"></section>
+    <div id="scrim" class="scrim hidden"></div>
+    <section id="noteDrawer" class="drawer hidden" aria-label="记录此刻">
+      <button class="handle" data-close aria-label="关闭弹层"></button><h2>记录此刻</h2><p class="note-meta" id="noteMeta"></p>
+      <div class="quick"><button id="photoAction"><span>▣</span>拍照</button><button id="textAction"><span>✎</span>写文字</button><button id="placeAction" class="selected"><span>●</span>标记地点</button></div>
+      <input type="file" accept="image/*" id="photoInput" hidden><img id="photoPreview" class="photo-preview hidden" alt="已选照片预览">
+      <textarea id="noteText" placeholder="这里有什么值得记住的？"></textarea><div class="place-chip" id="notePlace">●　当前位置 · 湖墅南路</div>
+      <button class="primary" id="saveNote">保存记录</button>
+    </section>
+    <section id="endDrawer" class="drawer hidden" aria-label="结束确认"><button class="handle" data-close aria-label="关闭弹层"></button><h2>结束本次记录？</h2><p class="subtle">你的城市漫游已经留下这些足迹</p><div class="stats"><div class="stat"><b id="endTime">00:26:18</b><span>记录时间</span></div><div class="stat"><b>1.8 km</b><span>实际距离</span></div></div><button class="primary" id="finish">结束并整理</button><button class="secondary" id="draft">暂存待整理</button><button class="text-button" data-close>继续记录</button></section>
+    <div id="toast" class="toast hidden" role="status"></div>
+  </div>
+  <script>
+    const $=id=>document.getElementById(id);const state={page:'free',mode:'徒步',direction:'正向',reference:false,expanded:false,seconds:1578,notes:[],photo:null,location:true};let ticker;
+    const time=()=>{const n=state.seconds;return [Math.floor(n/3600),Math.floor(n%3600/60),n%60].map(x=>String(x).padStart(2,'0')).join(':')};
+    function toast(message){$('toast').textContent=message;$('toast').classList.remove('hidden');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.add('hidden'),2400)}
+    function startTimer(){clearInterval(ticker);ticker=setInterval(()=>{if(state.page==='record'){state.seconds++;const el=$('elapsed');if(el)el.textContent=time()}},1000)}
+    function render(){const p=$('panel');p.className='panel '+(state.page==='record'?'record'+(state.expanded?' expanded':''):state.page==='pause'?'pause':state.page==='reference'?'reference':'free');$('referenceRoute').hidden=!state.reference;$('actualRoute').hidden=!['record','pause'].includes(state.page);$('position').classList.toggle('recording',['record','pause'].includes(state.page));$('pauseDim').classList.toggle('hidden',state.page!=='pause');
+      if(state.page==='free')p.innerHTML=`<button class="handle" aria-label="上拉面板"></button><h1>记录一次城市漫游</h1><div class="mode"><button data-mode="徒步" class="${state.mode==='徒步'?'active':''}">徒步</button><button data-mode="骑行" class="${state.mode==='骑行'?'active':''}">骑行</button></div><button class="text-row" data-action="choose">选择一条路线作为参考 <span>›</span></button><button class="primary" data-action="start">开始记录</button><p class="hint">开始后将持续记录你的实际轨迹</p>`;
+      if(state.page==='reference')p.innerHTML=`<button class="handle" aria-label="上拉面板"></button><div class="route-card"><b>沿运河走进老杭州</b><p>4.2 公里 · 约 2 小时 · 徒步</p><p>起点：拱宸桥　→　终点：武林门</p></div><div class="direction"><button data-direction="正向" class="${state.direction==='正向'?'active':''}">正向</button><button data-direction="反向" class="${state.direction==='反向'?'active':''}">反向</button></div><button class="secondary" data-action="navigate">导航到起点</button><button class="primary" data-action="start">开始跟随并记录</button><p class="hint">参考路线不会限制你的实际走法</p><button class="text-row" data-action="back">‹ 返回自由记录</button>`;
+      if(state.page==='record')p.innerHTML=`<button class="handle" data-action="expand" aria-label="${state.expanded?'收起':'上拉查看详情'}"></button><div class="compact-content"><div class="record-top"><b class="live">记录中</b><span class="subtle">上拉查看详情 ↑</span></div><div class="stats"><div class="stat"><b id="elapsed">${time()}</b><span>已用时间</span></div><div class="stat"><b>1.8 km</b><span>实际距离</span></div><div class="stat"><button data-action="mode"><b>${state.mode} ›</b><span>当前方式</span></button></div></div><div class="speed">当前速度 3.6 km/h</div><div class="actions"><button class="action" data-action="note"><strong>✎</strong>记一下</button><button class="round" data-action="pause" aria-label="暂停">Ⅱ</button><button class="action" data-action="end"><strong>□</strong>结束</button></div></div><div class="expanded-content"><div class="record-top"><h1 style="font-size:20px;margin:0">本次漫游</h1><button class="text-row" style="width:auto" data-action="expand">收起 ↓</button></div><div class="segment">徒步　10:00—10:18　·　1.2 km</div><div class="segment">${state.mode}　10:18—现在　·　0.6 km</div><hr style="border:0;border-top:1px solid #dde6e0"><h2>最近的途中记录</h2>${(state.notes.length?state.notes.slice(-2).reverse():[{text:'发现一家老书店',at:'10:24',place:'河坊街'},{text:'运河边的风很舒服',at:'10:12',place:'湖墅南路'}]).map(n=>`<div class="record-card"><span class="thumb">${n.photo?'▣':'图'}</span><span>${escapeHtml(n.text||'记录了此刻')}<small>${n.at} · ${n.place}</small></span></div>`).join('')}<div class="actions"><button class="secondary" style="width:48%" data-action="note">记一下</button><button class="primary" style="width:48%" data-action="pause">暂停</button></div></div>`;
+      if(state.page==='pause')p.innerHTML=`<button class="handle" aria-label="上拉面板"></button><h1 style="font-size:19px">Ⅱ　记录已暂停</h1><div class="stats"><div class="stat"><b>${time()}</b><span>累计时间</span></div><div class="stat"><b>1.8 km</b><span>累计距离</span></div></div><button class="primary" data-action="resume">继续记录</button><div class="pause-actions"><button data-action="note">记一下</button><button data-action="end">结束本次记录</button></div><p class="hint">暂停期间不会继续计算移动距离</p>`;
+    }
+    function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    function showDrawer(which){$('scrim').classList.remove('hidden');$(which+'Drawer').classList.remove('hidden');if(which==='note'){$('noteMeta').textContent=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false})+' · 当前位于湖墅南路附近'}}
+    function closeDrawer(){$('scrim').classList.add('hidden');$('noteDrawer').classList.add('hidden');$('endDrawer').classList.add('hidden')}
+    $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mode){state.mode=b.dataset.mode;render();return}if(b.dataset.direction){state.direction=b.dataset.direction;render();return}switch(b.dataset.action){case'choose':state.page='reference';state.reference=true;break;case'back':state.page='free';state.reference=false;break;case'navigate':toast('原型示意：打开地图导航到起点');return;case'start':state.page='record';state.expanded=false;startTimer();break;case'expand':state.expanded=!state.expanded;break;case'mode':state.mode=state.mode==='徒步'?'骑行':'徒步';toast('已切换为'+state.mode);break;case'note':showDrawer('note');return;case'pause':state.page='pause';clearInterval(ticker);break;case'resume':state.page='record';startTimer();break;case'end':$('endTime').textContent=time();showDrawer('end');return}render()});
+    document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeDrawer));$('scrim').addEventListener('click',closeDrawer);$('locate').onclick=()=>toast('已回到当前位置');$('layers').onclick=()=>toast('当前为简洁街道地图');
+    $('photoAction').onclick=()=>$('photoInput').click();$('photoInput').onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{$('photoPreview').src=reader.result;$('photoPreview').classList.remove('hidden');state.photo=reader.result;$('photoAction').classList.add('selected')};reader.readAsDataURL(file)};$('textAction').onclick=()=>$('noteText').focus();$('placeAction').onclick=()=>{state.location=!state.location;$('placeAction').classList.toggle('selected',state.location);$('notePlace').classList.toggle('hidden',!state.location)};
+    $('saveNote').onclick=()=>{const text=$('noteText').value.trim();if(!text&&!state.photo&&!state.location){toast('请添加照片、文字或地点');return}state.notes.push({text,photo:state.photo,place:state.location?'湖墅南路':'未标记位置',at:new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false})});$('noteText').value='';$('photoPreview').classList.add('hidden');$('photoInput').value='';state.photo=null;closeDrawer();render();toast('已保存途中记录')};
+    $('finish').onclick=()=>{clearInterval(ticker);closeDrawer();state.page='free';state.reference=false;render();toast('已结束，路线等待整理')};$('draft').onclick=()=>{clearInterval(ticker);closeDrawer();state.page='free';state.reference=false;render();toast('已暂存到待整理路线')};render();
+  </script>
+  <script>
+    // 记录模块只选择路线；规划功能保留独立出口。
+    const routes=[
+      {id:'canal',source:'参考路线',title:'沿运河走进老杭州',meta:'4.2 公里 · 约 2 小时',path:'拱宸桥 → 武林门',ready:true,recent:true},
+      {id:'river',source:'我的路线',title:'苏州河傍晚慢走',meta:'3.6 公里 · 约 58 分钟',path:'四行仓库 → 外白渡桥',ready:true,recent:true},
+      {id:'coffee',source:'我的收藏',title:'梧桐街区咖啡散步',meta:'2.8 公里 · 约 50 分钟',path:'安福路 → 武康路',ready:true,recent:false},
+      {id:'draft',source:'参考路线',title:'周末老城小巷',meta:'尚未生成基本路线',path:'导入草稿',ready:false,recent:false}
+    ];
+    state.selectedRoute=null;
+    let pickerFilter='全部',pickerQuery='';
+    const baseRender=render;
+    render=function(){
+      baseRender();
+      const panel=$('panel');
+      panel.classList.toggle('with-route',state.page==='free'&&!!state.selectedRoute);
+      if(state.page==='free'&&state.selectedRoute){
+        const r=state.selectedRoute;
+        const entry=panel.querySelector('[data-action="choose"]');
+        entry.outerHTML=`<button class="selected-route" data-action="route-detail"><span><b>${escapeHtml(r.title)}</b><small>${escapeHtml(r.meta)}<br>${escapeHtml(r.path)}</small></span><em>修改 ›</em></button>`;
+        panel.querySelector('[data-action="start"]').textContent='开始跟随并记录';
+        panel.querySelector('.hint').textContent='参考路线不会限制你的实际走法';
+        const go=document.createElement('button');go.className='text-row';go.dataset.action='navigate';go.innerHTML='去起点 <span>›</span>';panel.append(go);
+      }
+    };
+    function renderPicker(){
+      const shown=routes.filter(r=>(pickerFilter==='全部'||r.source===pickerFilter)&&(!pickerQuery||[r.title,r.path].join(' ').includes(pickerQuery)));
+      $('routePicker').innerHTML=`<div class="picker-header"><button data-picker="back" aria-label="返回记录首页">‹</button><h1>选择参考路线</h1></div><input id="routeSearch" placeholder="搜索路线或地点" value="${escapeHtml(pickerQuery)}"><h2>最近使用</h2><div class="recent-routes">${routes.filter(r=>r.recent).map(r=>`<button data-route="${r.id}">${r.title}<small>${r.source}</small></button>`).join('')}</div><h2>路线列表</h2><div class="picker-filter">${['全部','参考路线','我的路线','我的收藏'].map(f=>`<button data-filter="${f}" class="${pickerFilter===f?'active':''}">${f}</button>`).join('')}</div><div class="picker-list">${shown.map(r=>`<button class="route-option ${r.ready?'':'draft'}" data-route="${r.id}"><b>${r.title}</b><small>${r.meta} · ${r.path}</small><span>${r.ready?r.source:'继续确认 · 尚不能作为参考'}</span></button>`).join('')||'<p class="subtle">没有匹配的路线</p>'}</div><div class="picker-footer-actions"><button class="picker-footer primary-entry" data-picker="import">从攻略导入</button><button class="picker-footer" data-picker="plan">手动添加</button></div>`;
+      $('routeSearch').addEventListener('input',e=>{
+        pickerQuery=e.target.value;
+        const matches=routes.filter(r=>(pickerFilter==='全部'||r.source===pickerFilter)&&[r.title,r.path].join(' ').includes(pickerQuery));
+        $('routePicker').querySelector('.picker-list').innerHTML=matches.map(r=>`<button class="route-option ${r.ready?'':'draft'}" data-route="${r.id}"><b>${r.title}</b><small>${r.meta} · ${r.path}</small><span>${r.ready?r.source:'继续编辑 · 尚不能作为参考'}</span></button>`).join('')||'<p class="subtle">没有匹配的路线</p>';
+      });
+    }
+    function openPicker(){state.page='picker';pickerQuery='';pickerFilter='全部';renderPicker();$('routePicker').classList.remove('hidden')}
+    function closePicker(){$('routePicker').classList.add('hidden');state.page='free';render()}
+    $('routePicker').addEventListener('click',e=>{
+      const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.filter){pickerFilter=b.dataset.filter;renderPicker();return}
+      if(b.dataset.route){const r=routes.find(x=>x.id===b.dataset.route);if(!r.ready){toast('这条计划尚未完成，请先在规划模块继续编辑');return}state.selectedRoute=r;state.reference=true;closePicker();return}
+      if(b.dataset.picker==='back'){closePicker();return}
+      if(b.dataset.picker==='import'){openGuideImport('picker');return}
+      if(b.dataset.picker==='plan')toast('规划模块独立入口：完成并保存计划后，将自动返回且选中路线');
+    });
+    $('panel').addEventListener('click',e=>{
+      const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.action==='choose'||b.dataset.action==='route-detail'){e.stopImmediatePropagation();openPicker();return}
+      if(b.dataset.action==='navigate'){e.stopImmediatePropagation();toast('原型示意：打开地图导航到起点');return}
+    },true);
+    function showResult(kind){
+      clearInterval(ticker);closeDrawer();
+      $('flowResult').innerHTML=kind==='tidy'
+        ?'<h1>整理这次路线</h1><p>记录已结束。下一步可整理路线名称、沿途发现和分享设置。</p><button class="primary" data-result="home">返回记录首页</button>'
+        :'<h1>已暂存到待整理</h1><p>这次实际轨迹已保存。之后可从「我的—待整理」继续编辑。</p><button class="primary" data-result="home">返回记录首页</button>';
+      $('flowResult').classList.remove('hidden');
+    }
+    $('finish').onclick=()=>showResult('tidy');
+    $('draft').onclick=()=>showResult('draft');
+    $('flowResult').addEventListener('click',e=>{if(!e.target.closest('[data-result="home"]'))return;$('flowResult').classList.add('hidden');state.page='free';state.reference=!!state.selectedRoute;render()});
+    render();
+  </script>
+  <style>
+    .panel.free:not(.with-route){height:250px}.panel.with-route{height:318px}
+    .panel.free .selected-route{min-height:105px}.panel.free .text-row[data-action="navigate"]{height:38px}
+    .panel.record .stats{justify-content:space-evenly}.panel.record .stat{min-width:130px}
+    .flow-result{overflow-y:auto;padding:30px 24px 34px}.flow-result h1{margin:8px 0 5px}.flow-result h2{font-size:17px;margin:20px 0 6px}.flow-result p{margin:4px 0 12px}
+    .tidy-map{height:190px;border-radius:19px;overflow:hidden;background:#f0f3f0;margin:14px 0}.tidy-map svg{width:100%;height:100%}
+    .tidy-stats{display:flex;justify-content:space-around;border-radius:16px;background:white;padding:13px 5px}.tidy-stats span{text-align:center;font-size:11px;color:#667772}.tidy-stats b{display:block;color:#1b2b28;font-size:17px;margin-bottom:4px}
+    .tidy-note{background:white;border-radius:15px;padding:12px;margin:9px 0}.tidy-note small{display:block;color:#667772;margin-bottom:7px}.tidy-note input,.tidy-note textarea,.tidy-title{width:100%;border:1px solid #dce6e0;border-radius:10px;padding:9px;color:#1b2b28;background:#fff}.tidy-note textarea{height:65px;resize:vertical}.tidy-note img{width:64px;height:64px;object-fit:cover;border-radius:9px;margin:8px 0}.tidy-note button{height:44px;border:0;background:#e5f4ed;border-radius:10px;color:#237c5d;padding:0 12px}
+    .travel-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.travel-modes button{height:48px;border:1px solid #dce6e0;border-radius:13px;background:white;color:#1b2b28}.travel-modes button.active{border-color:#2c8b69;background:#e5f4ed;color:#237c5d;font-weight:600}
+    .tidy-options{display:grid;gap:9px;margin-top:16px}.tidy-options .secondary{margin:0}.tidy-caption{font-size:11px;color:#667772}.detail-chip{display:inline-block;background:#e5f4ed;color:#237c5d;padding:6px 10px;border-radius:99px;font-size:12px}
+    @media(max-width:430px){.panel.free:not(.with-route){height:250px}.panel.with-route{height:318px}.flow-result{padding-top:calc(30px + env(safe-area-inset-top))}}
+  </style>
+  <script>
+    // 轨迹采集阶段不要求用户声明出行方式；整理后才生成路线说明。
+    routes[0].meta='徒步 3.2 km · 水上巴士约40分钟 · 全程约2小时';
+    state.tidy={title:'这次城市漫游',mode:null,notes:[],mixedDetail:''};
+    const beforeTidyRender=render;
+    render=function(){
+      beforeTidyRender();
+      const panel=$('panel');
+      if(state.page==='free'){
+        panel.querySelector('.mode')?.remove();
+        if(state.selectedRoute){
+          panel.querySelector('[data-action="start"]').textContent='开始跟随并记录';
+          panel.querySelector('.hint').textContent='原路线方式仅供参考，不限制你的实际走法';
+        }
+      }
+      if(state.page==='record'){
+        panel.querySelector('[data-action="mode"]')?.closest('.stat')?.remove();
+        panel.querySelectorAll('.segment').forEach(el=>el.remove());
+        const heading=[...panel.querySelectorAll('.expanded-content h2')].find(el=>el.textContent.includes('途中记录'));
+        if(heading)heading.textContent='途中记录';
+      }
+    };
+    const tidyMap='<div class="tidy-map" aria-label="本次实际轨迹示意"><svg viewBox="0 0 342 190"><path d="M-20 55 L362 150 M88 -20 L38 220 M215 -20 L162 220 M333 -20 L280 220" fill="none" stroke="#fff" stroke-width="19"/><path d="M20 158 C58 135 81 171 112 116 S172 93 206 75 S253 87 313 34" fill="none" stroke="#2cbe7b" stroke-width="7" stroke-linecap="round"/><circle cx="20" cy="158" r="7" fill="#2cbe7b"/><circle cx="313" cy="34" r="8" fill="#2cbe7b"/></svg></div>';
+    function collectTidy(){
+      const title=$('tidyTitle');if(!title)return;
+      state.tidy.title=title.value;
+      document.querySelectorAll('[data-note-index]').forEach(card=>{
+        const index=Number(card.dataset.noteIndex);
+        state.tidy.notes[index].text=card.querySelector('textarea').value;
+        state.tidy.notes[index].place=card.querySelector('input').value;
+      });
+      const mixed=$('mixedDetail');if(mixed)state.tidy.mixedDetail=mixed.value;
+    }
+    function renderTidy(){
+      const t=state.tidy;
+      $('flowResult').innerHTML=`<button class="text-row" style="width:auto" data-tidy="back">‹ 返回</button><h1>整理这次路线</h1><p>按实际轨迹整理沿途发现，再决定如何保存。</p>${tidyMap}
+        <div class="tidy-stats"><span><b>${time()}</b>总时间</span><span><b>1.8 km</b>总距离</span><span><b>${(1.8/(state.seconds/3600)).toFixed(1)} km/h</b>平均速度</span></div>
+        <h2>路线名称</h2><input class="tidy-title" id="tidyTitle" value="${escapeHtml(t.title)}" aria-label="路线名称">
+        <h2>途中记录</h2>${t.notes.length?t.notes.map((n,i)=>`<div class="tidy-note" data-note-index="${i}"><small>${n.at} · 地点、照片和文字均可调整</small>${n.photo?`<img src="${n.photo}" alt="途中记录照片"><br><button data-tidy="photo" data-index="${i}">替换照片</button>`:`<button data-tidy="photo" data-index="${i}">添加照片</button>`}<input aria-label="地点" value="${escapeHtml(n.place||'')}"><textarea aria-label="记录文字">${escapeHtml(n.text||'')}</textarea></div>`).join(''):'<p class="subtle">本次尚未添加途中记录。</p>'}
+        <h2>出行方式</h2><p class="subtle">请选择这次路线主要采用的方式。当前：${t.mode||'未设置'}</p>
+        <div class="travel-modes">${['徒步','骑行','公共交通','混合出行'].map(m=>`<button data-tidy-mode="${m}" class="${t.mode===m?'active':''}">${m}</button>`).join('')}</div>
+        ${t.mode==='混合出行'?`<button class="text-row" data-tidy="mixed">进一步标记不同路段的方式 <span>›</span></button><input id="mixedDetail" class="tidy-title ${t.showMixed?'':'hidden'}" placeholder="例如：水上巴士＋徒步（可稍后填写）" value="${escapeHtml(t.mixedDetail)}">`:''}
+        <p class="tidy-caption">方式属于路线说明，不会修改已记录的轨迹。</p>
+        <div class="tidy-options"><button class="secondary" data-tidy="private">保存为私人路线</button><button class="primary" data-tidy="public">公开发布</button></div>`;
+      $('flowResult').classList.remove('hidden');
+    }
+    showResult=function(kind){
+      clearInterval(ticker);closeDrawer();
+      if(kind==='tidy'){
+        state.tidy={title:'沿运河的这次漫游',mode:null,notes:state.notes.map(n=>({...n})),mixedDetail:'',showMixed:false};
+        renderTidy();
+      }else{
+        $('flowResult').innerHTML='<h1>已暂存到待整理</h1><p>真实轨迹、时间、距离与途中记录已保存。之后可从「我的—待整理」继续整理。</p><button class="primary" data-result="home">返回记录首页</button>';
+        $('flowResult').classList.remove('hidden');
+      }
+    };
+    const tidyPhotoInput=document.createElement('input');tidyPhotoInput.type='file';tidyPhotoInput.accept='image/*';tidyPhotoInput.hidden=true;document.body.append(tidyPhotoInput);
+    let photoIndex=-1;
+    tidyPhotoInput.onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{state.tidy.notes[photoIndex].photo=reader.result;renderTidy()};reader.readAsDataURL(file)};
+    $('flowResult').addEventListener('click',e=>{
+      const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.tidyMode){collectTidy();state.tidy.mode=b.dataset.tidyMode;renderTidy();return}
+      if(!b.dataset.tidy)return;
+      if(b.dataset.tidy==='photo'){collectTidy();photoIndex=Number(b.dataset.index);tidyPhotoInput.click();return}
+      if(b.dataset.tidy==='mixed'){collectTidy();state.tidy.showMixed=!state.tidy.showMixed;renderTidy();return}
+      if(b.dataset.tidy==='back'){$('flowResult').classList.add('hidden');state.page='free';state.reference=!!state.selectedRoute;render();return}
+      if(b.dataset.tidy==='private'||b.dataset.tidy==='public'){
+        collectTidy();
+        const label=state.tidy.mode||'未设置';
+        const detail=label==='混合出行'&&state.tidy.mixedDetail?'：'+escapeHtml(state.tidy.mixedDetail):'';
+        const privacy=b.dataset.tidy==='public'?'已公开发布':'已保存为私人路线';
+        $('flowResult').innerHTML=`<button class="text-row" style="width:auto" data-result="home">‹ 返回记录首页</button><h1>${escapeHtml(state.tidy.title)}</h1><span class="detail-chip">${privacy}</span>${tidyMap}<p><b>${label}${detail}</b> · 1.8 km · 实际用时${time()}</p><p>这是整理后的路线说明，原始轨迹保持不变。</p><button class="primary" data-result="home">完成</button>`;
+      }
+    });
+    render();
+  </script>
+  <style>
+    .bottom-nav{position:absolute;left:0;right:0;bottom:0;height:68px;padding-bottom:env(safe-area-inset-bottom);z-index:4;display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-top:1px solid #e4ebe6}
+    .bottom-nav button{border:0;background:transparent;color:#718078;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;min-height:54px}.bottom-nav button.active{color:#237c5d;font-weight:600}.nav-icon{font-size:23px;line-height:1}
+    .tab-page{position:absolute;inset:0 0 68px;background:#f8faf8;z-index:4;padding:45px 20px 20px;overflow-y:auto}.tab-page h1{font-size:26px;margin:0 0 5px}.tab-page h2{font-size:17px;margin:24px 0 10px}.tab-page p{color:#667772;font-size:13px;line-height:1.5}.tab-search{width:100%;height:48px;border:1px solid #dce6e0;border-radius:15px;background:#fff;padding:0 14px;margin:14px 0}.tab-card{display:block;width:100%;border:0;border-radius:17px;background:#fff;text-align:left;color:#1b2b28;padding:16px;margin:10px 0;min-height:86px}.tab-card b,.tab-card small{display:block}.tab-card b{font-size:15px}.tab-card small{font-size:12px;color:#667772;margin-top:7px}.tab-card em{display:inline-block;margin-top:9px;color:#237c5d;font-style:normal;font-size:12px}.tab-pill{display:inline-block;padding:6px 11px;border-radius:99px;background:#e5f4ed;color:#237c5d;font-size:11px}.profile-stats{display:flex;justify-content:space-around;background:#fff;border-radius:17px;padding:18px 8px;margin-top:18px}.profile-stats span{text-align:center;color:#667772;font-size:11px}.profile-stats b{display:block;color:#1b2b28;font-size:19px}
+    #app[data-stage="idle"][data-tab="record"] .panel{bottom:68px}#app[data-stage="idle"][data-tab="record"] .panel.free:not(.with-route){height:252px}#app[data-stage="idle"][data-tab="record"] .panel.with-route{height:318px}
+    #app[data-stage="active"] .bottom-nav{display:none}#app[data-tab="explore"] .panel,#app[data-tab="mine"] .panel{visibility:hidden}
+    @media(max-width:430px){.bottom-nav{height:calc(68px + env(safe-area-inset-bottom))}.tab-page{bottom:calc(68px + env(safe-area-inset-bottom))}#app[data-stage="idle"][data-tab="record"] .panel{bottom:calc(68px + env(safe-area-inset-bottom))}}
+  </style>
+  <script>
+    state.tab='record';
+    const beforeNavigationRender=render;
+    render=function(){
+      beforeNavigationRender();
+      const active=['record','pause'].includes(state.page);
+      $('app').dataset.stage=active?'active':'idle';
+      $('app').dataset.tab=state.tab;
+      $('bottomNav').querySelectorAll('button').forEach(b=>{
+        const selected=b.dataset.tab===state.tab;
+        b.classList.toggle('active',selected);
+        if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+      });
+      $('bottomNav').classList.toggle('hidden',active);
+      $('exploreTab').classList.toggle('hidden',state.tab!=='explore');
+      $('mineTab').classList.toggle('hidden',state.tab!=='mine');
+    };
+    $('exploreTab').innerHTML='<h1>探索</h1><p>看看城市里有哪些值得走一段的路线。</p><input class="tab-search" aria-label="搜索路线" placeholder="搜索地点、街区或路线"><span class="tab-pill">附近路线</span><h2>正在被探索</h2><button class="tab-card" data-explore="canal"><b>沿运河走进老杭州</b><small>原作者方式：徒步 3.2 km · 水上巴士约40分钟</small><em>查看并作为记录参考 ›</em></button><button class="tab-card" data-explore="coffee"><b>梧桐街区咖啡散步</b><small>2.8 km · 收藏的路线</small><em>查看并作为记录参考 ›</em></button>';
+    $('mineTab').innerHTML='<h1>我的</h1><p>保存走过的路线，也管理准备出发的参考路线。</p><button class="secondary" style="min-height:48px;margin:12px 0 0" data-mine="import">＋ 从图片或文字攻略导入</button><div class="profile-stats"><span><b>12</b>走过路线</span><span><b>3</b>参考路线</span><span><b>7</b>我的收藏</span></div><h2>我的路线</h2><button class="tab-card" data-mine="routes"><b>梧桐区午后随走</b><small>已整理 · 私人路线</small></button><h2>待整理</h2><button class="tab-card" data-mine="draft"><b>最近一次城市漫游</b><small>实际轨迹已暂存，可继续整理</small><em>继续整理 ›</em></button><h2>参考路线</h2><button class="tab-card" data-mine="plans"><b>沿运河走进老杭州</b><small>由攻略生成 · 尚未实际走过</small><em>选择作为记录参考 ›</em></button>';
+    $('bottomNav').addEventListener('click',e=>{
+      const b=e.target.closest('[data-tab]');if(!b)return;
+      state.tab=b.dataset.tab;
+      if(state.tab==='record'&&!['free','record','pause'].includes(state.page))state.page='free';
+      render();
+    });
+    $('exploreTab').addEventListener('click',e=>{
+      const b=e.target.closest('[data-explore]');if(!b)return;
+      const route=routes.find(r=>r.id===b.dataset.explore);
+      if(route){state.selectedRoute=route;state.reference=true;state.tab='record';state.page='free';render()}
+    });
+    $('mineTab').addEventListener('click',e=>{
+      const b=e.target.closest('[data-mine]');if(!b)return;
+      if(b.dataset.mine==='import'){openGuideImport('mine');return}
+      if(b.dataset.mine==='draft'){toast('待整理路线：从这里继续进入整理页');return}
+      if(b.dataset.mine==='imported')return;
+      if(b.dataset.mine==='plans'){state.tab='record';state.page='free';openPicker();render();return}
+      toast('路线管理入口已预留');
+    });
+    render();
+  </script>
+  <style>
+    .explore-head{display:flex;justify-content:space-between;align-items:center}.explore-head h1{font-size:25px;margin:2px 0}.explore-city{font-size:12px;color:#667772}.explore-map-link{height:44px;border:0;background:#e5f4ed;color:#237c5d;border-radius:13px;padding:0 13px}
+    .explore-search{width:100%;height:48px;background:#fff;border:1px solid #e0e8e2;border-radius:15px;text-align:left;padding:0 14px;color:#899691;margin:16px 0 12px}
+    .explore-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.explore-chips button{flex:none;height:38px;border:0;border-radius:99px;background:#edf1ed;color:#53645e;padding:0 13px;font-size:12px}.explore-chips button.active{background:#e0f1e8;color:#237c5d}
+    .explore-section-title{display:flex;justify-content:space-between;align-items:center;margin:23px 0 9px}.explore-section-title h2{margin:0;font-size:17px}.explore-section-title small{color:#899691;font-size:11px}
+    .explore-route-card{width:100%;border:0;border-radius:18px;background:#fff;margin:0 0 12px;padding:0;text-align:left;color:#1b2b28;overflow:hidden;box-shadow:0 3px 12px #203a2d0b}.explore-cover{height:132px;background:#e9efeb;position:relative;overflow:hidden}.explore-cover svg{width:100%;height:100%}.explore-cover .cover-label{position:absolute;top:10px;left:11px;background:#fffffff0;color:#237c5d;border-radius:99px;padding:5px 9px;font-size:11px}.explore-card-body{padding:13px 14px 15px}.explore-card-title{display:flex;justify-content:space-between;align-items:center;gap:10px}.explore-card-title b{font-size:16px}.explore-card-title button{width:44px;height:44px;border:0;background:transparent;color:#698178;font-size:22px;flex:none}.explore-card-title button.saved{color:#2c8b69}.explore-meta{font-size:12px;color:#53645e;line-height:1.7}.explore-tags{display:flex;gap:6px;margin-top:8px}.explore-tags span{font-size:11px;color:#587368;background:#eef5ef;border-radius:99px;padding:4px 8px}
+    .explore-layer{position:absolute;inset:0 0 68px;z-index:5;background:#f8faf8;overflow-y:auto}.explore-layer-head{height:58px;display:flex;align-items:center;gap:8px;padding:5px 16px}.explore-layer-head button{width:44px;height:44px;border:0;background:transparent;color:#1b2b28;font-size:24px}.explore-layer-head h1{font-size:19px;margin:0}.explore-layer-body{padding:0 18px 24px}.explore-layer .explore-search{margin:4px 0 13px;text-align:left;color:#1b2b28}.result-toolbar{display:flex;justify-content:space-between;align-items:center;margin:12px 0}.result-toolbar span{font-size:12px;color:#667772}.result-toolbar button,.result-toggle button{height:40px;border:0;border-radius:11px;background:#e5f4ed;color:#237c5d;padding:0 12px}.result-toggle{display:flex;gap:4px}.result-toggle button{background:#edf1ed;color:#667772}.result-toggle button.active{background:#e5f4ed;color:#237c5d}
+    .filter-drawer{position:absolute;inset:auto 0 0;max-height:85%;overflow-y:auto;background:white;border-radius:25px 25px 0 0;z-index:8;padding:15px 24px 26px;box-shadow:0 -10px 30px #172b2840}.filter-drawer h2{font-size:21px}.filter-group{margin:13px 0}.filter-group label{display:block;color:#667772;font-size:12px;margin-bottom:6px}.filter-group select{height:44px;width:100%;border:1px solid #dce6e0;border-radius:12px;background:#fff;padding:0 10px;color:#1b2b28}.filter-actions{display:flex;gap:10px;margin-top:18px}.filter-actions button{width:50%}
+    .explore-map-screen{position:absolute;inset:0 0 68px;z-index:5;background:#eef2ee}.explore-map-screen svg{width:100%;height:100%}.map-back{position:absolute;top:40px;left:16px;width:46px;height:46px;border:0;border-radius:14px;background:white;color:#1b2b28;font-size:24px;box-shadow:0 4px 16px #1b2b2820}.map-pin{position:absolute;width:44px;height:44px;border:3px solid white;border-radius:50%;background:#2c8b69;color:white;box-shadow:0 4px 14px #1b2b2830;font-size:13px}.map-preview{position:absolute;left:16px;right:16px;bottom:15px;border-radius:19px;background:white;padding:16px;box-shadow:0 8px 25px #1b2b2820}.map-preview h2{font-size:17px;margin:0 0 7px}.map-preview p{font-size:12px;color:#667772;margin:0 0 13px}
+    .detail-cover{height:230px;background:#e9efeb}.detail-cover svg{width:100%;height:100%}.detail-content{padding:18px 20px 116px}.detail-content h1{font-size:24px;margin:3px 0 6px}.detail-content p{font-size:13px;color:#667772;line-height:1.65;margin:5px 0}.detail-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#fff;border-radius:16px;padding:13px 5px;margin:15px 0}.detail-stats span{text-align:center;font-size:10px;color:#667772}.detail-stats b{display:block;font-size:13px;color:#1b2b28;margin-bottom:4px}.detail-content h2{font-size:17px;margin:22px 0 9px}.detail-node{border-left:2px solid #a5d6bd;margin-left:8px;padding:0 0 15px 17px;position:relative}.detail-node:before{content:"";position:absolute;left:-6px;top:2px;width:10px;height:10px;border-radius:50%;background:#2c8b69}.detail-node b{font-size:14px}.detail-node small{display:block;font-size:11px;color:#667772;margin:5px 0}.detail-node p{font-size:12px}.detail-node .photo{width:100%;height:90px;border-radius:12px;background:linear-gradient(135deg,#d8e8db,#a8cbc2);display:grid;place-items:center;color:#376b58;font-size:12px}.detail-leg{font-size:11px;color:#56816d;margin:5px 0 15px}.detail-footer{position:absolute;bottom:0;left:0;right:0;background:#fff;display:flex;gap:10px;padding:11px 18px calc(11px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #1b2b2814}.detail-footer button:first-child{width:74px;height:54px;border:0;border-radius:14px;background:#e5f4ed;color:#237c5d}.detail-footer .primary{flex:1}
+    @media(max-width:430px){.explore-layer,.explore-map-screen{bottom:calc(68px + env(safe-area-inset-bottom))}}
+  </style>
+  <script>
+    const discoveryRoutes=[
+      {id:'canal',title:'水上巴士串起老杭州',intro:'沿着运河慢慢走，再坐一程水上巴士看老城。',distance:'5.8 km',duration:'3小时20分',mode:'徒步＋水上巴士',from:'2.1 km',ease:'轻松',tags:['沿河','老街','吃喝'],source:'本周值得走',start:'拱宸桥',date:'2026.10.18',author:'阿木',nodes:[['拱宸桥','从桥边开始，早晨的运河很安静。','0.9 km · 18分钟 · 徒步'],['桥西直街','老街里的小店适合慢慢逛。','1.4 km · 40分钟 · 徒步'],['水上巴士码头','坐船看两岸的城市日常。','水上巴士约40分钟'],['武林门','下船后再走一小段结束。','0.7 km · 12分钟 · 徒步']]},
+      {id:'lake',title:'湖滨到南山路的傍晚',intro:'从湖边走进树荫，在天色变暗前抵达南山路。',distance:'3.4 km',duration:'1小时12分',mode:'徒步',from:'1.4 km',ease:'轻松',tags:['湖边','树荫','日落'],source:'你附近可以走',start:'湖滨路',date:'2026.10.22',author:'小林',nodes:[['湖滨路','从湖边开始。','1.1 km · 23分钟 · 徒步'],['柳浪闻莺','在树荫下休息。','1.5 km · 34分钟 · 徒步'],['南山路','傍晚的街道很舒服。','0.8 km · 15分钟 · 徒步']]},
+      {id:'bike',title:'城北绿道轻骑一圈',intro:'沿着河道和绿地，骑一段没有压力的小环线。',distance:'8.5 km',duration:'42分钟',mode:'骑行',from:'3.8 km',ease:'适中',tags:['绿道','河边','骑行'],source:'更多实际路线',start:'运河公园',date:'2026.10.15',author:'鹿鹿',nodes:[['运河公园','从绿地入口出发。','3.1 km · 16分钟 · 骑行'],['河边步道','这一段视野开阔。','3.4 km · 17分钟 · 骑行'],['运河公园','绕回起点。','2.0 km · 9分钟 · 骑行']]}
+    ];
+    const favoriteRoutes=new Set();
+    let activeDiscoveryRoute=null,discoveryFilter='附近',discoveryQuery='',searchView='list',mapSelection=null;
+    const coverSvg='<svg viewBox="0 0 350 132" aria-hidden="true"><path d="M-20 29 L370 105 M38 -20 L-4 160 M153 -20 L115 160 M280 -20 L240 160" fill="none" stroke="#fff" stroke-width="15"/><path d="M15 107 C65 82 96 123 138 77 S205 54 251 72 S305 48 332 21" fill="none" stroke="#37a87c" stroke-width="5" stroke-linecap="round"/><circle cx="15" cy="107" r="6" fill="#37a87c"/><circle cx="332" cy="21" r="7" fill="#37a87c"/></svg>';
+    function discoveryCard(r){
+      return `<article class="explore-route-card"><button class="explore-cover" data-discovery-detail="${r.id}" aria-label="查看${r.title}" style="display:block;width:100%;border:0;padding:0">${coverSvg}<span class="cover-label">真实走过</span></button><div class="explore-card-body"><div class="explore-card-title"><b>${r.title}</b><button data-favorite="${r.id}" aria-label="${favoriteRoutes.has(r.id)?'取消收藏':'收藏'}" class="${favoriteRoutes.has(r.id)?'saved':''}">${favoriteRoutes.has(r.id)?'♥':'♡'}</button></div><button data-discovery-detail="${r.id}" style="display:block;width:100%;border:0;background:transparent;text-align:left;padding:0;color:inherit"><div class="explore-meta">${r.distance} · 实际${r.duration}<br>${r.mode} · 距起点${r.from}</div><div class="explore-tags">${r.tags.map(x=>`<span>${x}</span>`).join('')}</div></button></div></article>`;
+    }
+    function renderExploreHome(){
+      $('exploreTab').innerHTML=`<div class="explore-head"><div><span class="explore-city">当前城市 · 杭州 ⌄</span><h1>探索</h1></div><button class="explore-map-link" data-discovery="map">地图浏览</button></div><button class="explore-search" data-discovery="search">⌕　搜索路线、地点或区域</button><div class="explore-chips">${['附近','1小时内','轻松走','有吃喝','更多筛选'].map(f=>`<button data-quick="${f}" class="${discoveryFilter===f?'active':''}">${f}</button>`).join('')}</div>${['你附近可以走','本周值得走','更多实际路线'].map((h,i)=>`<div class="explore-section-title"><h2>${h}</h2><small>${i===0?'从你身边出发':''}</small></div>${discoveryCard(discoveryRoutes[[1,0,2][i]])}`).join('')}`;
+    }
+    const discoveryLayer=document.createElement('section');discoveryLayer.id='discoveryLayer';discoveryLayer.className='explore-layer hidden';$('app').append(discoveryLayer);
+    const discoveryMap=document.createElement('section');discoveryMap.id='discoveryMap';discoveryMap.className='explore-map-screen hidden';$('app').append(discoveryMap);
+    const discoveryDetail=document.createElement('section');discoveryDetail.id='discoveryDetail';discoveryDetail.className='explore-layer hidden';$('app').append(discoveryDetail);
+    const filterOverlay=document.createElement('section');filterOverlay.id='discoveryFilter';filterOverlay.className='filter-drawer hidden';$('app').append(filterOverlay);
+    function closeDiscovery(){discoveryLayer.classList.add('hidden');discoveryMap.classList.add('hidden');discoveryDetail.classList.add('hidden');filterOverlay.classList.add('hidden')}
+    function filteredDiscoveryRoutes(){
+      const f=window.discoveryFilters||{};
+      return discoveryRoutes.filter(r=>{
+        const km=parseFloat(r.distance),near=parseFloat(r.from),minutes=r.id==='canal'?200:r.id==='lake'?72:42;
+        return (!discoveryQuery||[r.title,r.intro,r.start,...r.tags].join(' ').includes(discoveryQuery))
+          &&(!f['距离当前位置']||near<=(f['距离当前位置']==='3公里内'?3:5))
+          &&(!f['路线总时长']||(f['路线总时长']==='1小时内'?minutes<=60:f['路线总时长']==='2小时内'?minutes<=120:minutes<=300))
+          &&(!f['路线距离']||(f['路线距离']==='3公里内'?km<=3:f['路线距离']==='3—6公里'?km>3&&km<=6:km>6))
+          &&(!f['轻松程度']||r.ease===f['轻松程度'])
+          &&(!f['出行方式']||r.mode.includes(f['出行方式'])||(f['出行方式']==='混合出行'&&r.mode.includes('＋')))
+          &&(!f['路线特点']||r.tags.includes(f['路线特点']))
+          &&(discoveryFilter==='附近'||discoveryFilter==='更多筛选'||(discoveryFilter==='1小时内'?minutes<=60:discoveryFilter==='轻松走'?r.ease==='轻松':r.tags.includes('吃喝')));
+      });
+    }
+    function renderResults(){
+      const list=filteredDiscoveryRoutes();
+      discoveryLayer.innerHTML=`<div class="explore-layer-head"><button data-discovery="back" aria-label="返回">‹</button><h1>搜索与筛选</h1></div><div class="explore-layer-body"><input class="explore-search" id="discoverySearch" placeholder="搜索路线、地点或区域" value="${escapeHtml(discoveryQuery)}"><div class="result-toolbar"><span>找到 ${list.length} 条实际路线</span><div class="result-toggle"><button data-view="list" class="${searchView==='list'?'active':''}">列表</button><button data-view="map" class="${searchView==='map'?'active':''}">地图</button></div></div><button class="secondary" style="height:44px;min-height:44px;margin-bottom:12px" data-discovery="filters">筛选路线</button>${list.map(discoveryCard).join('')||'<p>没有匹配的路线，试试其他关键词。</p>'}</div>`;
+      const input=discoveryLayer.querySelector('#discoverySearch');
+      input.addEventListener('compositionstart',()=>input.dataset.composing='true');
+      input.addEventListener('compositionend',e=>{discoveryQuery=e.target.value;renderResults()});
+      input.addEventListener('input',e=>{if(e.target.dataset.composing==='true')return;discoveryQuery=e.target.value;renderResults();const next=discoveryLayer.querySelector('#discoverySearch');next.focus();next.setSelectionRange(discoveryQuery.length,discoveryQuery.length)});
+    }
+    function renderFilters(){
+      const f=window.discoveryFilters||{};
+      const select=(name,opts)=>`<div class="filter-group"><label>${name}</label><select data-filter-field="${name}">${opts.map(o=>`<option ${(f[name]||'不限')===o?'selected':''}>${o}</option>`).join('')}</select></div>`;
+      filterOverlay.innerHTML=`<h2>筛选路线</h2>${select('距离当前位置',['不限','3公里内','5公里内'])}${select('路线总时长',['不限','1小时内','2小时内','半日'])}${select('路线距离',['不限','3公里内','3—6公里','6公里以上'])}${select('轻松程度',['不限','轻松','适中'])}${select('出行方式',['不限','徒步','骑行','公共交通','混合出行'])}${select('路线特点',['不限','沿河','老街','吃喝','绿道'])}<div class="filter-actions"><button class="secondary" data-filter-action="clear">清除</button><button class="primary" data-filter-action="apply">查看结果</button></div>`;
+    }
+    function renderDiscoveryMap(){
+      discoveryMap.innerHTML=`<svg viewBox="0 0 390 776" aria-hidden="true"><path d="M-20 120 L410 245 M-20 350 L410 470 M-20 560 L410 690 M60 -20 L-35 810 M190 -20 L82 810 M325 -20 L215 810" fill="none" stroke="#fff" stroke-width="23"/><path d="M-10 95 C80 123 136 80 225 102 S330 143 410 110" fill="none" stroke="#b9dde4" stroke-width="27"/><path d="M55 540 C101 498 139 547 183 462 S266 382 315 326" fill="none" stroke="#78bd9b" stroke-width="5" stroke-dasharray="8 7"/></svg><button class="map-back" data-map="back" aria-label="返回">‹</button><button class="map-pin" style="left:43%;top:38%" data-map-route="canal">1</button><button class="map-pin" style="left:23%;top:61%" data-map-route="lake">2</button><button class="map-pin" style="left:71%;top:51%" data-map-route="bike">3</button>${mapSelection?`<div class="map-preview"><h2>${mapSelection.title}</h2><p>${mapSelection.distance} · 实际${mapSelection.duration} · ${mapSelection.mode}</p><button class="primary" data-map-detail="${mapSelection.id}">查看详情</button></div>`:''}`;
+    }
+    function renderDiscoveryDetail(r){
+      activeDiscoveryRoute=r;
+      discoveryDetail.innerHTML=`<div class="explore-layer-head"><button data-detail="back" aria-label="返回">‹</button><h1>实际路线</h1></div><div class="detail-cover">${coverSvg}</div><div class="detail-content"><span class="detail-chip">发布者真实走过</span><h1>${r.title}</h1><p>${r.intro}</p><div class="detail-stats"><span><b>${r.distance}</b>实际距离</span><span><b>${r.duration}</b>实际用时</span><span><b>${r.mode}</b>出行方式</span><span><b>${r.ease}</b>轻松程度</span></div><p>起点：${r.start} · 距当前位置${r.from}</p><h2>轨迹与途经地点</h2><div class="tidy-map">${coverSvg}</div>${r.nodes.map((n,i)=>`<div class="detail-node"><b>${i+1}. ${n[0]}</b><p>${n[1]}</p>${i===1?'<div class="photo">途中照片 / 城市街景</div>':''}<small>途中记录 · ${r.date}</small></div>${i<r.nodes.length-1?`<div class="detail-leg">下一段：${n[2]}</div>`:''}`).join('')}<h2>出发前提醒</h2><p>按自己的节奏走即可。营业时间和交通班次请在出发前再确认。</p><p>由 ${r.author} 分享 · ${r.date} 实际走过</p></div><div class="detail-footer"><button data-detail="favorite">${favoriteRoutes.has(r.id)?'♥ 已收藏':'♡ 收藏'}</button><button class="primary" data-detail="start">参考这条路线出发</button></div>`;
+    }
+    function enterExploreRoute(r){closeDiscovery();state.selectedRoute={id:r.id,title:r.title,meta:`${r.mode} · ${r.distance} · 实际${r.duration}`,path:`${r.start} → ${r.nodes[r.nodes.length-1][0]}`,ready:true};state.reference=true;state.tab='record';state.page='free';render()}
+    $('exploreTab').addEventListener('click',e=>{
+      const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.discovery==='search'){discoveryLayer.classList.remove('hidden');renderResults();discoveryLayer.querySelector('#discoverySearch').focus()}
+      if(b.dataset.discovery==='map'){mapSelection=null;discoveryMap.classList.remove('hidden');renderDiscoveryMap()}
+      if(b.dataset.quick){if(b.dataset.quick==='更多筛选'){renderFilters();filterOverlay.classList.remove('hidden');return}discoveryFilter=b.dataset.quick;renderExploreHome();renderResults();discoveryLayer.classList.remove('hidden')}
+      if(b.dataset.favorite){e.stopPropagation();favoriteRoutes.has(b.dataset.favorite)?favoriteRoutes.delete(b.dataset.favorite):favoriteRoutes.add(b.dataset.favorite);renderExploreHome()}
+      if(b.dataset.discoveryDetail){const r=discoveryRoutes.find(x=>x.id===b.dataset.discoveryDetail);renderDiscoveryDetail(r);discoveryDetail.classList.remove('hidden')}
+    });
+    discoveryLayer.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.discovery==='back')discoveryLayer.classList.add('hidden');if(b.dataset.discovery==='filters'){renderFilters();filterOverlay.classList.remove('hidden')}if(b.dataset.view){searchView=b.dataset.view;if(searchView==='map'){discoveryLayer.classList.add('hidden');mapSelection=null;discoveryMap.classList.remove('hidden');renderDiscoveryMap()}else renderResults()}if(b.dataset.favorite){favoriteRoutes.has(b.dataset.favorite)?favoriteRoutes.delete(b.dataset.favorite):favoriteRoutes.add(b.dataset.favorite);renderResults()}if(b.dataset.discoveryDetail){renderDiscoveryDetail(discoveryRoutes.find(x=>x.id===b.dataset.discoveryDetail));discoveryDetail.classList.remove('hidden')}});
+    discoveryMap.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.map==='back'){discoveryMap.classList.add('hidden');return}if(b.dataset.mapRoute){mapSelection=discoveryRoutes.find(x=>x.id===b.dataset.mapRoute);renderDiscoveryMap()}if(b.dataset.mapDetail){renderDiscoveryDetail(discoveryRoutes.find(x=>x.id===b.dataset.mapDetail));discoveryDetail.classList.remove('hidden')}});
+    discoveryDetail.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.detail==='back'){discoveryDetail.classList.add('hidden');return}if(b.dataset.detail==='favorite'){favoriteRoutes.has(activeDiscoveryRoute.id)?favoriteRoutes.delete(activeDiscoveryRoute.id):favoriteRoutes.add(activeDiscoveryRoute.id);renderDiscoveryDetail(activeDiscoveryRoute)}if(b.dataset.detail==='start')enterExploreRoute(activeDiscoveryRoute)});
+    filterOverlay.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.filterAction==='clear'){window.discoveryFilters={};renderFilters()}if(b.dataset.filterAction==='apply'){const f={};filterOverlay.querySelectorAll('select').forEach(s=>{if(s.value!=='不限')f[s.dataset.filterField]=s.value});window.discoveryFilters=f;filterOverlay.classList.add('hidden');discoveryLayer.classList.remove('hidden');renderResults()}});
+    renderExploreHome();state.tab='explore';render();
+  </script>
+  <style>
+    .guide-import{position:absolute;inset:0;z-index:12;background:#f8faf8;display:flex;flex-direction:column;overflow:hidden}.guide-import.hidden{display:none}.guide-import-head{height:62px;display:flex;align-items:center;gap:8px;padding:12px 18px 6px;flex:none}.guide-import-head button{width:44px;height:44px;border:0;background:transparent;font-size:25px;color:#1b2b28}.guide-import-head h1{font-size:20px;margin:0}.guide-import-body{padding:4px 22px 26px;overflow-y:auto;flex:1}.guide-import-body>h2{font-size:22px;margin:12px 0 6px}.guide-import-body>p{font-size:13px;line-height:1.65;color:#667772;margin:4px 0 16px}.guide-tip{border-radius:14px;background:#edf5ef;color:#536b60;padding:11px 13px;font-size:12px;line-height:1.55;margin:12px 0}.guide-source-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.guide-source{min-height:126px;border:1px solid #dce6e0;border-radius:17px;background:#fff;color:#1b2b28;padding:18px 12px;text-align:left}.guide-source strong,.guide-source small{display:block}.guide-source strong{font-size:15px;margin:10px 0 5px}.guide-source small{font-size:11px;color:#667772;line-height:1.5}.guide-source-icon{font-size:27px;color:#2c8b69}.guide-source-switch{display:flex;background:#edf1ed;border-radius:14px;padding:4px;margin-bottom:14px}.guide-source-switch button{width:50%;height:42px;border:0;border-radius:11px;background:transparent;color:#667772}.guide-source-switch button.active{background:white;color:#237c5d;font-weight:600}.guide-upload{width:100%;min-height:126px;border:1px dashed #aebfb6;border-radius:17px;background:white;color:#237c5d;display:grid;place-items:center;padding:18px;text-align:center}.guide-upload small{display:block;color:#667772;margin-top:6px}.guide-image{display:block;width:100%;max-height:180px;object-fit:cover;border-radius:15px;margin:12px 0}.guide-textarea{width:100%;min-height:190px;border:1px solid #dce6e0;border-radius:16px;background:white;padding:14px;resize:vertical;line-height:1.6;color:#1b2b28}.guide-import-actions{display:grid;gap:9px;margin-top:16px}.guide-import-actions .primary:disabled{background:#b9c9c1;color:#edf2ef;cursor:not-allowed}.guide-example{height:42px;border:0;background:transparent;color:#237c5d}.guide-loading{min-height:560px;display:grid;place-items:center;text-align:center}.guide-loading-ring{width:54px;height:54px;border:5px solid #dcebe3;border-top-color:#2c8b69;border-radius:50%;animation:guide-spin .8s linear infinite;margin:0 auto 18px}@keyframes guide-spin{to{transform:rotate(360deg)}}
+    .guide-summary{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 14px}.guide-summary span{font-size:11px;border-radius:99px;background:#e5f4ed;color:#237c5d;padding:6px 9px}.guide-title-input{width:100%;height:48px;border:1px solid #dce6e0;border-radius:13px;background:white;padding:0 13px;margin:4px 0 13px}.guide-point{display:grid;grid-template-columns:32px 1fr auto;gap:9px;align-items:center;background:white;border-radius:15px;padding:11px;margin:8px 0;border:1px solid transparent}.guide-point.off{opacity:.5}.guide-index{width:30px;height:30px;border-radius:50%;background:#e5f4ed;color:#237c5d;display:grid;place-items:center;font-size:12px}.guide-point b,.guide-point small{display:block}.guide-point b{font-size:14px}.guide-point small{font-size:11px;color:#667772;margin-top:4px;line-height:1.4}.guide-point-tools{display:flex;align-items:center}.guide-point-tools button{width:34px;height:38px;border:0;background:transparent;color:#587368;font-size:16px}.guide-point-tools button[data-guide-toggle]{font-size:19px}.guide-add{width:100%;height:46px;border:1px dashed #aebfb6;border-radius:13px;background:transparent;color:#237c5d;margin-top:8px}.guide-preview-map{height:200px;border-radius:18px;background:#e9efeb;overflow:hidden;margin:14px 0}.guide-preview-map svg{width:100%;height:100%}.guide-preview-list{background:white;border-radius:16px;padding:7px 13px;margin:12px 0}.guide-preview-item{display:flex;gap:11px;align-items:center;border-bottom:1px solid #edf1ee;padding:11px 0;font-size:13px}.guide-preview-item:last-child{border-bottom:0}.guide-preview-item span{width:24px;height:24px;border-radius:50%;background:#e5f4ed;color:#237c5d;display:grid;place-items:center;font-size:11px;flex:none}.guide-origin{display:inline-block;border-radius:99px;background:#fff2d9;color:#805c20;padding:6px 10px;font-size:11px}.guide-inline-error{border-radius:12px;background:#fff1ed;color:#9b4c39;padding:10px 12px;font-size:12px;margin-top:10px}
+    @media(max-width:430px){.guide-import-head{padding-top:calc(12px + env(safe-area-inset-top));height:calc(62px + env(safe-area-inset-top))}.guide-import-body{padding-bottom:calc(26px + env(safe-area-inset-bottom))}}
+  </style>
+  <script>
+    // 轻量攻略导入：只提取地点、顺序和原文提示，不生成多日行程或精确日程。
+    const guideImportLayer=document.createElement('section');
+    guideImportLayer.id='guideImport';guideImportLayer.className='guide-import hidden';guideImportLayer.setAttribute('aria-label','从攻略导入参考路线');$('app').append(guideImportLayer);
+    const guideImageInput=document.createElement('input');guideImageInput.type='file';guideImageInput.accept='image/*';guideImageInput.hidden=true;document.body.append(guideImageInput);
+    const guideState={stage:'source',source:null,text:'',image:null,imageName:'',result:null,returnTo:'mine',error:''};
+    let guideRequestId=0;
+    let latestImportedRoute=null;
+
+    // 正式接入时只需提供 window.RouteGuideAIAdapter.parse(payload)。
+    // payload: {sourceType:'image'|'text', content:string, city:string}
+    // response: {title:string, summary:string, points:[{name,note,matched,enabled}]}
+    async function parseGuideWithAI(payload){
+      if(window.RouteGuideAIAdapter&&typeof window.RouteGuideAIAdapter.parse==='function')return window.RouteGuideAIAdapter.parse(payload);
+      await new Promise(resolve=>setTimeout(resolve,1050));
+      return {title:'水上巴士串起老杭州',summary:'坐一程水上巴士，再沿老街慢慢走。',points:[
+        {name:'坝子桥轮渡站',note:'水上巴士上船点',matched:true,enabled:true},
+        {name:'梅花碑轮渡站',note:'乘船约40分钟后下船',matched:true,enabled:true},
+        {name:'五柳巷历史街区',note:'下船后开始步行',matched:true,enabled:true},
+        {name:'新周记·鼓楼店',note:'攻略中推荐的杭帮菜餐厅',matched:true,enabled:true},
+        {name:'十五奎巷',note:'饭后步行前往',matched:true,enabled:true},
+        {name:'晓霞弄',note:'南宋皇城街道遗址',matched:true,enabled:true},
+        {name:'河坊街',note:'路线收尾地点',matched:true,enabled:true},
+        {name:'铁手咖啡',note:'评论区补充，是否加入由你决定',matched:true,enabled:false}
+      ]};
+    }
+    function guideBackButton(){return '<div class="guide-import-head"><button data-guide="back" aria-label="返回">‹</button><h1>从攻略导入</h1></div>'}
+    function openGuideImport(returnTo='mine'){
+      guideState.stage='source';guideState.source=null;guideState.text='';guideState.image=null;guideState.imageName='';guideState.result=null;guideState.returnTo=returnTo;guideState.error='';
+      guideImportLayer.classList.remove('hidden');renderGuideImport();
+    }
+    function closeGuideImport(){guideImportLayer.classList.add('hidden')}
+    function renderGuideImport(){
+      if(guideState.stage==='source'){
+        guideImportLayer.innerHTML=`${guideBackButton()}<div class="guide-import-body"><h2>把攻略变成参考路线</h2><p>上传攻略图片或粘贴文字。AI只帮你提取地点、顺序和有用提示，结果需要你确认。</p>${guideState.source?`<div class="guide-source-switch"><button data-guide-source="image" class="${guideState.source==='image'?'active':''}">图片攻略</button><button data-guide-source="text" class="${guideState.source==='text'?'active':''}">文字攻略</button></div>${guideState.source==='image'?`${guideState.image?`<img class="guide-image" src="${guideState.image}" alt="待识别的攻略图片"><button class="guide-upload" data-guide="choose-image"><span>已选择：${escapeHtml(guideState.imageName)}<small>点击更换图片</small></span></button>`:`<button class="guide-upload" data-guide="choose-image"><span>＋ 选择攻略截图<small>支持相册中的图片</small></span></button>`}`:`<textarea id="guideText" class="guide-textarea" placeholder="粘贴攻略正文、地点列表或评论中的补充信息">${escapeHtml(guideState.text)}</textarea><button class="guide-example" data-guide="example">填入示例攻略</button>`}<div class="guide-tip">生成的是“参考路线”，不会被当作真实走过的公开路线。</div>${guideState.error?`<div class="guide-inline-error">${escapeHtml(guideState.error)}</div>`:''}<div class="guide-import-actions"><button class="primary" data-guide="analyze" ${guideState.source==='image'?!guideState.image?'disabled':'':!guideState.text.trim()?'disabled':''}>识别攻略内容</button></div>`:`<div class="guide-source-grid"><button class="guide-source" data-guide-source="image"><span class="guide-source-icon">▣</span><strong>图片攻略</strong><small>上传截图，识别其中的地点和顺序</small></button><button class="guide-source" data-guide-source="text"><span class="guide-source-icon">文</span><strong>文字攻略</strong><small>粘贴正文或地点列表进行整理</small></button></div><div class="guide-tip">这里只做轻量整理，不生成多天行程、精确到店时间或复杂排期。</div>`}</div>`;
+        const textArea=$('guideText');if(textArea)textArea.addEventListener('input',e=>{guideState.text=e.target.value;const btn=guideImportLayer.querySelector('[data-guide="analyze"]');if(btn)btn.disabled=!guideState.text.trim()});
+        return;
+      }
+      if(guideState.stage==='loading'){
+        guideImportLayer.innerHTML=`${guideBackButton()}<div class="guide-import-body guide-loading"><div><div class="guide-loading-ring"></div><h2>正在整理攻略</h2><p>识别地点、出现顺序和原文中的提示……</p></div></div>`;return;
+      }
+      if(guideState.stage==='review'){
+        const r=guideState.result;const enabled=r.points.filter(p=>p.enabled);const matched=enabled.filter(p=>p.matched);
+        guideImportLayer.innerHTML=`${guideBackButton()}<div class="guide-import-body"><span class="guide-origin">AI初步整理 · 请确认</span><h2>确认地点和顺序</h2><p>地点默认沿用攻略中的顺序。可以暂时移除，也可以上下调整。</p><input id="guideRouteTitle" class="guide-title-input" value="${escapeHtml(r.title)}" aria-label="参考路线名称"><div class="guide-summary"><span>识别到 ${r.points.length} 个地点</span><span>${matched.length} 个已匹配地图</span></div>${r.points.map((p,i)=>`<div class="guide-point ${p.enabled?'':'off'}"><span class="guide-index">${i+1}</span><div><b>${escapeHtml(p.name)}</b><small>${escapeHtml(p.note)} · ${p.matched?'地图已匹配':'需要确认地点'}</small></div><div class="guide-point-tools"><button data-guide-move="up" data-index="${i}" aria-label="上移">↑</button><button data-guide-move="down" data-index="${i}" aria-label="下移">↓</button><button data-guide-toggle="${i}" aria-label="${p.enabled?'移除':'加入'}">${p.enabled?'✓':'＋'}</button></div></div>`).join('')}<button class="guide-add" data-guide="add-point">＋ 手动补充地点</button>${guideState.error?`<div class="guide-inline-error">${escapeHtml(guideState.error)}</div>`:''}<div class="guide-import-actions"><button class="primary" data-guide="preview">生成参考路线</button><button class="text-button" data-guide="restart">重新识别</button></div></div>`;
+        $('guideRouteTitle').addEventListener('input',e=>r.title=e.target.value);return;
+      }
+      if(guideState.stage==='preview'){
+        const r=guideState.result;const points=r.points.filter(p=>p.enabled);
+        guideImportLayer.innerHTML=`${guideBackButton()}<div class="guide-import-body"><span class="guide-origin">由攻略生成 · 尚未实际走过</span><h2>${escapeHtml(r.title)}</h2><p>${escapeHtml(r.summary)}</p><div class="guide-preview-map"><svg viewBox="0 0 346 200" aria-hidden="true"><path d="M-20 55 L370 145 M55 -20 L8 220 M180 -20 L127 220 M310 -20 L255 220" fill="none" stroke="#fff" stroke-width="19"/><path d="M22 163 C64 132 94 168 121 121 S175 96 212 84 S267 91 320 38" fill="none" stroke="#6db693" stroke-width="6" stroke-dasharray="8 7" stroke-linecap="round"/><circle cx="22" cy="163" r="8" fill="#fff" stroke="#2c8b69" stroke-width="4"/><circle cx="320" cy="38" r="8" fill="#fff" stroke="#2c8b69" stroke-width="4"/></svg></div><div class="guide-summary"><span>${points.length} 个地点</span><span>地图已匹配</span><span>实际时间将在出发后记录</span></div><div class="guide-preview-list">${points.map((p,i)=>`<div class="guide-preview-item"><span>${i+1}</span>${escapeHtml(p.name)}</div>`).join('')}</div><div class="guide-tip">这条路线只是出发参考。真正走过后，系统会另外保存你的实际轨迹、时间和途中记录。</div><div class="guide-import-actions"><button class="primary" data-guide="use-route">保存并作为参考</button><button class="secondary" data-guide="save-route">仅保存到我的参考路线</button></div></div>`;
+      }
+    }
+    function buildImportedRoute(){
+      const points=guideState.result.points.filter(p=>p.enabled);return {id:'import-'+Date.now(),source:'参考路线',title:guideState.result.title,meta:`${points.length}个地点 · 由攻略生成`,path:`${points[0].name} → ${points[points.length-1].name}`,ready:true,recent:true,generated:true};
+    }
+    function showImportedMineCard(route){
+      latestImportedRoute=route;const old=$('mineTab').querySelector('[data-mine="imported"]');if(old)old.remove();
+      const card=document.createElement('button');card.className='tab-card';card.dataset.mine='imported';card.innerHTML=`<b>${escapeHtml(route.title)}</b><small>由攻略生成 · 尚未实际走过</small><em>选择作为记录参考 ›</em>`;$('mineTab').append(card);
+    }
+    guideImageInput.addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{guideState.image=reader.result;guideState.imageName=file.name;renderGuideImport()};reader.readAsDataURL(file)});
+    guideImportLayer.addEventListener('click',async e=>{
+      const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.guideSource){guideState.source=b.dataset.guideSource;guideState.error='';renderGuideImport();return}
+      if(b.dataset.guide==='back'){
+        if(guideState.stage==='source'){closeGuideImport()}else if(guideState.stage==='loading'){guideRequestId++;guideState.stage='source';renderGuideImport()}else if(guideState.stage==='review'){guideState.stage='source';renderGuideImport()}else{guideState.stage='review';renderGuideImport()}return;
+      }
+      if(b.dataset.guide==='choose-image'){guideImageInput.click();return}
+      if(b.dataset.guide==='example'){guideState.text='坝子桥坐水上巴士到梅花碑，下船后走五柳巷，在新周记吃饭，再逛十五奎巷、晓霞弄和河坊街。评论区还推荐了附近的铁手咖啡。';renderGuideImport();return}
+      if(b.dataset.guide==='analyze'){
+        if((guideState.source==='image'&&!guideState.image)||(guideState.source==='text'&&!guideState.text.trim())){guideState.error='请先添加要识别的攻略内容。';renderGuideImport();return}
+        guideState.stage='loading';const requestId=++guideRequestId;renderGuideImport();
+        try{const result=await parseGuideWithAI({sourceType:guideState.source,content:guideState.source==='image'?guideState.image:guideState.text,city:'杭州'});if(requestId!==guideRequestId)return;guideState.result=result;guideState.stage='review';guideState.error=''}catch(error){if(requestId!==guideRequestId)return;guideState.stage='source';guideState.error='识别失败，请检查内容后重试。'}renderGuideImport();return;
+      }
+      if(b.dataset.guideMove){const i=Number(b.dataset.index),to=b.dataset.guideMove==='up'?i-1:i+1;if(to>=0&&to<guideState.result.points.length){const [item]=guideState.result.points.splice(i,1);guideState.result.points.splice(to,0,item)}renderGuideImport();return}
+      if(b.dataset.guideToggle!==undefined){const p=guideState.result.points[Number(b.dataset.guideToggle)];p.enabled=!p.enabled;renderGuideImport();return}
+      if(b.dataset.guide==='add-point'){guideState.result.points.push({name:'手动补充地点',note:'点击后可在正式版本中搜索地图地点',matched:true,enabled:true});renderGuideImport();return}
+      if(b.dataset.guide==='restart'){guideState.stage='source';guideState.result=null;renderGuideImport();return}
+      if(b.dataset.guide==='preview'){
+        const points=guideState.result.points.filter(p=>p.enabled);if(points.length<2){guideState.error='至少保留两个地点才能生成参考路线。';renderGuideImport();return}if(points.some(p=>!p.matched)){guideState.error='还有地点没有完成地图匹配。';renderGuideImport();return}guideState.stage='preview';guideState.error='';renderGuideImport();return;
+      }
+      if(b.dataset.guide==='use-route'||b.dataset.guide==='save-route'){
+        const route=buildImportedRoute();routes.push(route);showImportedMineCard(route);closeGuideImport();
+        if(b.dataset.guide==='use-route'){state.selectedRoute=route;state.reference=true;state.tab='record';state.page='free';$('routePicker').classList.add('hidden');render();toast('已保存，并设为本次记录的参考路线')}
+        else{$('routePicker').classList.add('hidden');state.page='free';state.tab='mine';render();toast('已保存到我的参考路线')}return;
+      }
+    });
+    $('mineTab').addEventListener('click',e=>{const b=e.target.closest('[data-mine="imported"]');if(!b||!latestImportedRoute)return;state.selectedRoute=latestImportedRoute;state.reference=true;state.tab='record';state.page='free';render();toast('已选择这条参考路线')});
+  </script>
+</body>
+</html>
