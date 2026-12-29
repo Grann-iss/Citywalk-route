@@ -1,0 +1,25 @@
+{
+  "source": "Citywalk/android/app/src/main/java/com/citywalk/app",
+  "purpose": "Preserve validated LIVE core during frontend integration",
+  "files": {
+    "domain/LiveTrackFilter.kt": "4c50c8d840926e2b90d47957e6966ab6095fd5a5b3145c93541eb4bc0c5c0540",
+    "domain/LocationFix.kt": "4aacee7b626a6fdb999be29705854d6dccd0827e5df6bca207c8eecdef17220a",
+    "domain/MotionStateEstimator.kt": "8c354cc0161346086078946e639ba064e3acfa209e7ad6ca1a80f4644152e647",
+    "domain/ShadowTrackProcessor.kt": "d3b034527a8ba35c706340ece63c3ec16c3165a6555ebf5efb3f53814b39561a",
+    "domain/TrackQualityPolicy.kt": "8741ad477b2c4a1122c5dd47244d03d3581511f8764a97e7a9fdac10e56a57e8",
+    "domain/TrackReplay.kt": "2d39bdb0cbaaf40582457c6ba11b7d41e843a6fe31f39a1204e6950c80d47cc8",
+    "domain/TrackReplayC2.kt": "b1abfd85d283d7eacb772adcf696792fbf7e85df72344254a679979561973436",
+    "domain/TrackReplayC3.kt": "ab3c2a753ea7d8bb181a3e68d5b68dbb2350a656c60f62d561bf15fe64c843a2",
+    "domain/TrackTimestampDiagnostics.kt": "ea9625bcb7c0e982e82744ebbe8fdd5cc989572d5da88a7893428b919cb6b808",
+    "data/HistoryData.kt": "b114aa6ecdeb327cc2753f00818fe66b38906ae67191a29cdea95cbc6ef5958b",
+    "data/RecordingRepository.kt": "b1b5fda605ef6f92cb92d93cc7a15ccd588dfb3fe2479194038e5fad09307f71",
+    "data/local/CitywalkDatabase.kt": "4cbedf26d7358f31ebe1de0b9f2fc22fbbb9c9666f9873e460ef908b5e2b907c",
+    "data/local/Entities.kt": "616e59ae8cd15a099da8eda5ab3d3068ea4ba1ab76508d044b87d00aec78b038",
+    "data/local/Migrations.kt": "c81ed2600aaff9c345b6e6a3f6a4cca1adae6e7be35c8ffe9dbb9279c7e39d14",
+    "data/local/RecordingDao.kt": "cd685f86d36012a0d45f814e51869278495f1d9e25d926aa2405fd5d080ce337",
+    "service/TrackingService.kt": "070b786f976394dc00ee72716f1838de5d950dff91e8464fd7aff07f0f54e583",
+    "diagnostics/AccelerometerCapture.kt": "31e885dc079e71c9c2fe8416df4f0a7acd68fb10f4fddd5bd758528b611df46c",
+    "diagnostics/DiagnosticJournal.kt": "460396254fc8919713f4a2450245378548c5dd6fe55488a48c05c29df9ddfabb",
+    "diagnostics/MotionWindows.kt": "7159392c87068f0687e7425d7905837739dcf16d0f058bb36389d18a8e2d943e"
+  }
+}
