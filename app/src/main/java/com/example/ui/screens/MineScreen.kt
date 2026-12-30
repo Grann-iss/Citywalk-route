@@ -26,7 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.R
+import com.citywalk.app.R
 import com.example.data.*
 import com.example.ui.CitywalkUiState
 import com.example.ui.components.*
@@ -56,7 +56,6 @@ fun MineScreen(
     onDeleteUserRoute: (String) -> Unit,
     onRenameReferenceRoute: (String, String) -> Unit,
     onDeleteReferenceRoute: (String) -> Unit,
-    onDeleteWalkRecord: (String) -> Unit,
     onOpenDiscoveryDetail: (DiscoveryRoute) -> Unit,
     onToggleFavorite: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -184,12 +183,12 @@ fun MineScreen(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
                                 Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = Moss, modifier = Modifier.size(16.dp))
-                                Text("2026年12月 · 点亮 ${state.calendarMarks.size} 次漫步", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Ink)
+                                Text("${java.time.YearMonth.now()} · 点亮 ${state.calendarMarks.size} 次漫步", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Ink)
                             }
                             Text("整月 ›", fontSize = 11.sp, color = MossDark, fontWeight = FontWeight.Medium)
                         }
                         Spacer(modifier = Modifier.height(8.dp))
-                        val weekDays = listOf(21 to "一", 22 to "二", 23 to "三", 24 to "四", 25 to "五", 26 to "六", 27 to "日")
+                        val weekDays = (0L..6L).map { offset -> val date=java.time.LocalDate.now().with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY)).plusDays(offset); (if(java.time.YearMonth.from(date)==java.time.YearMonth.now()) date.dayOfMonth else 0) to listOf("一","二","三","四","五","六","日")[offset.toInt()] }
                         Row(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             modifier = Modifier.fillMaxWidth(),
@@ -218,7 +217,7 @@ fun MineScreen(
                                             .background(bg),
                                     ) {
                                         Text(
-                                            text = mark?.moodGlyph ?: "$day",
+                                            text = if (day == 0) "—" else day.toString(),
                                             fontSize = if (mark != null) 11.sp else 11.sp,
                                             fontWeight = if (mark != null) FontWeight.Bold else FontWeight.Normal,
                                             color = fg,
@@ -285,7 +284,7 @@ fun MineScreen(
                             shape = RoundedCornerShape(12.dp),
                         ) {
                             Text(
-                                text = if (isDraftFirst) "继续整理" else "继续出发",
+                                text = if (isDraftFirst) "查看记录" else "继续出发",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = if (isDraftFirst) AmberInk else OnMatcha,
@@ -456,13 +455,8 @@ fun MineScreen(
                                     style = MaterialTheme.typography.bodySmall,
                                 )
                                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    if (rec.isDraft) {
-                                        TextButton(onClick = { onResumeDraft(rec) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                                            Text("继续整理", color = MossDark, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                        }
-                                    }
-                                    TextButton(onClick = { onDeleteWalkRecord(rec.id) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                                        Text("删除", color = DangerInk, fontSize = 12.sp)
+                                    TextButton(onClick = { onResumeDraft(rec) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                                        Text("查看记录", color = MossDark, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                     }
                                 }
                             }
@@ -774,7 +768,7 @@ fun FullCalendarSheet(
                                     modifier = Modifier.size(30.dp).clip(CircleShape).background(bg),
                                 ) {
                                     Text(
-                                        text = mark?.moodGlyph ?: "$day",
+                                        text = if (day == 0) "—" else day.toString(),
                                         fontSize = 11.sp,
                                         fontWeight = if (mark != null) FontWeight.Bold else FontWeight.Normal,
                                         color = fg,

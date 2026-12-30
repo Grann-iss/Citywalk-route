@@ -1,6 +1,6 @@
 package com.example.data
 
-import com.example.R
+import com.citywalk.app.R
 
 /**
  * 城市漫游数据仓库接口。

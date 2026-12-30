@@ -3,7 +3,7 @@ package com.example.ui
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.R
+import com.citywalk.app.R
 import com.example.data.*
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -114,7 +114,7 @@ data class CitywalkUiState(
         get() = referenceRoutes.firstOrNull { it.isReady }
 
     val totalDistanceKm: Double
-        get() = walkRecords.filter { !it.isDraft }.sumOf { it.distanceKm } + 36.4
+        get() = walkRecords.sumOf { it.distanceKm }
 
     val filteredDiscoveryRoutes: List<DiscoveryRoute>
         get() = discoveryRoutes.filter { route ->
@@ -246,12 +246,7 @@ class CitywalkViewModel(
     }
 
     private fun requireAuth(reason: String, action: () -> Unit) {
-        if (_uiState.value.user.isLoggedIn) {
-            action()
-        } else {
-            pendingAuthAction = action
-            _uiState.update { it.copy(showAuthSheet = true, authPromptReason = reason) }
-        }
+        showToast("此功能尚未接入；本机记录无需登录")
     }
 
     fun dismissAuthSheet() {
@@ -291,12 +286,6 @@ class CitywalkViewModel(
     }
 
     fun selectTab(tab: MainTab) {
-        if (tab == MainTab.MINE && !_uiState.value.user.isLoggedIn) {
-            requireAuth("登录后可查看你的参考路线、实际记录、收藏和足迹手账。") {
-                _uiState.update { it.copy(currentTab = MainTab.MINE) }
-            }
-            return
-        }
         _uiState.update { it.copy(currentTab = tab) }
     }
 

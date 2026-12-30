@@ -752,7 +752,7 @@ fun CityThemeCollectionScreen(
                     .height(216.dp),
             ) {
                 RoutePhoto(
-                    resId = com.example.R.drawable.img_hero_canal,
+                    resId = com.citywalk.app.R.drawable.img_hero_canal,
                     contentDescription = "$city 城市主题路线合集",
                     cornerRadius = 0.dp,
                     modifier = Modifier.fillMaxSize(),

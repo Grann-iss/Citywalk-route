@@ -23,8 +23,13 @@ import com.example.ui.screens.*
 @Composable
 fun CitywalkApp(
     viewModel: CitywalkViewModel = viewModel(),
+    preview: Boolean = false,
+    recordingActive: Boolean = false,
+    recordContent: @Composable () -> Unit,
+    mineContent: @Composable () -> Unit,
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val sourceState by viewModel.uiState.collectAsStateWithLifecycle()
+    val state = if(preview) sourceState else sourceState.copy(detailDiscoveryRoute=null,detailReferenceRoute=null,showGuideImport=false,discoveryRoutes=emptyList(),favoriteRouteIds=emptySet(),referenceRoutes=emptyList(),walkRecords=emptyList(),userRoutes=emptyList(),calendarMarks=emptyList())
 
     // Non-Discover tab back returns to Discover cleanly
     BackHandler(
@@ -60,47 +65,12 @@ fun CitywalkApp(
                 modifier = Modifier.padding(bottom = if (state.isBottomNavVisible) 64.dp else 0.dp),
             )
 
-            MainTab.RECORD -> RecordScreen(
-                state = state,
-                onOpenPicker = viewModel::openRoutePicker,
-                onCancelReference = viewModel::cancelReferenceToFree,
-                onSetDirection = viewModel::setRouteDirection,
-                onNavigateToStart = viewModel::notifyNavigateToStart,
-                onStartRecording = viewModel::startRecording,
-                onPauseRecording = viewModel::pauseRecording,
-                onResumeRecording = viewModel::resumeRecording,
-                onToggleExpanded = viewModel::toggleRecordPanelExpanded,
-                onOpenNoteDrawer = { viewModel.openNoteDrawer(true) },
-                onOpenEndDrawer = { viewModel.openEndDrawer(true) },
-                onLocateClick = { viewModel.notifyLocated() },
-                modifier = Modifier.padding(bottom = if (state.isBottomNavVisible) 64.dp else 0.dp),
-            )
-
-            MainTab.MINE -> MineScreen(
-                state = state,
-                onOpenCityPicker = { viewModel.openCityPicker(true) },
-                onOpenSettings = { viewModel.openSettingsSheet(true) },
-                onOpenFullCalendar = { viewModel.openFullCalendar(true) },
-                onResumeDraft = viewModel::resumeTidyDraft,
-                onUseReference = viewModel::useReferenceRouteToDepart,
-                onOpenReferenceDetail = viewModel::openReferenceDetail,
-                onSelectCategory = viewModel::setMineCategory,
-                onSelectMyRouteFilter = viewModel::setMyRouteFilter,
-                onOpenGuideImport = { viewModel.openGuideImport(GuideReturnTarget.MINE_REFERENCE) },
-                onToggleUserRouteVisibility = viewModel::toggleUserRouteVisibility,
-                onRenameUserRoute = viewModel::renameUserRoute,
-                onDeleteUserRoute = viewModel::deleteUserRoute,
-                onRenameReferenceRoute = viewModel::renameReferenceRoute,
-                onDeleteReferenceRoute = viewModel::deleteReferenceRoute,
-                onDeleteWalkRecord = viewModel::deleteWalkRecord,
-                onOpenDiscoveryDetail = viewModel::openDiscoveryDetail,
-                onToggleFavorite = viewModel::toggleFavorite,
-                modifier = Modifier.padding(bottom = if (state.isBottomNavVisible) 64.dp else 0.dp),
-            )
+            MainTab.RECORD -> recordContent()
+            MainTab.MINE -> mineContent()
         }
 
         // 底部导航（记录中、暂停、整理、选择参考路线、AI导入时自动隐藏）
-        if (state.isBottomNavVisible) {
+        if (state.isBottomNavVisible && !(state.currentTab==MainTab.RECORD && recordingActive)) {
             CitywalkBottomNavBar(
                 currentTab = state.currentTab,
                 onSelectTab = viewModel::selectTab,

@@ -1,0 +1,7 @@
+# Preserve the validated core bytes across Windows/Linux checkouts.
+app/src/main/java/com/citywalk/app/domain/** -text
+app/src/main/java/com/citywalk/app/data/** -text
+app/src/main/java/com/citywalk/app/service/** -text
+app/src/main/java/com/citywalk/app/diagnostics/** -text
+gradlew text eol=lf
+*.sh text eol=lf

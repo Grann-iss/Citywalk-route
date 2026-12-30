@@ -17,3 +17,15 @@ local.properties
 .env
 debug.keystore
 .android-preview/
+
+**/build/
+app/libs/*.jar
+app/src/main/jniLibs/
+*.db
+*.db-wal
+*.db-shm
+*.tar
+*.zip
+private-evidence/
+*.jks
+*.keystore

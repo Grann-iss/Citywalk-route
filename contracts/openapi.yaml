@@ -1,0 +1,319 @@
+openapi: 3.1.0
+info:
+  title: 走一段 Android 页面 API
+  version: 0.1.0-draft
+  description: 设计态契约。当前客户端记录及历史使用本机 Room，所有 HTTP 接口均待实现。
+servers:
+  - url: /api/v1
+tags:
+  - name: System
+  - name: Explore
+  - name: Mine
+  - name: Planning
+paths:
+  /health:
+    get:
+      tags: [System]
+      operationId: getHealth
+      x-implementation-status: planned
+      summary: 进程存活检查，不依赖数据库
+      responses:
+        '200':
+          description: 进程可响应
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Health'}
+              example: {status: ok}
+  /health/ready:
+    get:
+      tags: [System]
+      operationId: getReadiness
+      x-implementation-status: planned
+      summary: 数据库连接、必要迁移和空间扩展就绪检查
+      responses:
+        '200':
+          description: 就绪，不暴露数据库地址或凭据
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Health'}
+              example: {status: ok}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /routes:
+    get:
+      tags: [Explore]
+      operationId: listPublishedRoutes
+      x-implementation-status: planned
+      summary: 探索和搜索，只返回审核后公开的实际路线
+      parameters:
+        - {$ref: '#/components/parameters/Cursor'}
+        - {$ref: '#/components/parameters/Limit'}
+        - name: q
+          in: query
+          schema: {type: string, maxLength: 100}
+        - name: city_code
+          in: query
+          schema: {type: string, maxLength: 32}
+      responses:
+        '200': {$ref: '#/components/responses/RouteList'}
+        '422': {$ref: '#/components/responses/Invalid'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /routes/{route_id}:
+    get:
+      tags: [Explore]
+      operationId: getPublishedRoute
+      x-implementation-status: planned
+      summary: 公开路线详情；非公开或不存在均返回 404
+      parameters:
+        - {$ref: '#/components/parameters/RouteId'}
+      responses:
+        '200': {$ref: '#/components/responses/RouteDetail'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Invalid'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /me/routes:
+    get:
+      tags: [Mine]
+      operationId: listMyRoutes
+      x-implementation-status: planned
+      summary: 当前用户的云端路线；不代替本机历史列表
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Cursor'}
+        - {$ref: '#/components/parameters/Limit'}
+        - name: route_type
+          in: query
+          schema: {type: string, enum: [actual, plan]}
+        - name: organize_status
+          in: query
+          description: 仅用于 actual；与 plan 同传返回 422
+          schema: {type: string, enum: [pending, completed]}
+      responses:
+        '200': {$ref: '#/components/responses/RouteList'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/Invalid'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /me/routes/{route_id}:
+    get:
+      tags: [Mine]
+      operationId: getMyRoute
+      x-implementation-status: planned
+      summary: 当前用户的云端路线详情；无所有权与不存在均返回 404
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/RouteId'}
+      responses:
+        '200': {$ref: '#/components/responses/RouteDetail'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Invalid'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /me/favorites:
+    get:
+      tags: [Mine]
+      operationId: listMyFavorites
+      x-implementation-status: planned
+      summary: 收藏的可访问公开路线
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Cursor'}
+        - {$ref: '#/components/parameters/Limit'}
+      responses:
+        '200': {$ref: '#/components/responses/RouteList'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/Invalid'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /guide-imports:
+    post:
+      tags: [Planning]
+      operationId: createGuideImport
+      x-implementation-status: planned
+      summary: 提交攻略解析草稿；不创建参考路线
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [text]
+              properties:
+                text: {type: string, minLength: 1, maxLength: 10000}
+            example: {text: 想整理一份出行攻略}
+      responses:
+        '202':
+          description: 解析任务已接收，相同幂等请求返回同一任务
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ImportJob'}
+              example: {id: '00000000-0000-4000-8000-000000000001', status: queued, candidates: []}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/Invalid'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /guide-imports/{import_id}:
+    get:
+      tags: [Planning]
+      operationId: getGuideImport
+      x-implementation-status: planned
+      summary: 读取本人解析草稿；未确认候选不能作为实走轨迹
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: import_id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: 草稿状态；failed 时提供可展示的 failure_message
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ImportJob'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Invalid'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: 未来身份服务签发的令牌；本轮不指定签发机制，也不实现登录。
+  parameters:
+    RouteId:
+      name: route_id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    Cursor:
+      name: cursor
+      in: query
+      description: 服务端不透明游标；绑定筛选条件，变更筛选后从第一页开始
+      schema: {type: string, maxLength: 2048}
+    Limit:
+      name: limit
+      in: query
+      schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: 同用户同端点 24 小时去重；同键不同请求体返回 409
+      schema: {type: string, minLength: 16, maxLength: 128}
+  responses:
+    RouteList:
+      description: 按 created_at、id 降序的游标分页；空列表是成功结果
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [items, next_cursor]
+            properties:
+              items: {type: array, items: {$ref: '#/components/schemas/RouteSummary'}}
+              next_cursor: {type: [string, 'null']}
+          example: {items: [], next_cursor: null}
+    RouteDetail:
+      description: 元数据与途中记录；大规模原始轨迹传输另行设计，本响应不夹带原始传感器数据
+      content:
+        application/json:
+          schema:
+            allOf:
+              - {$ref: '#/components/schemas/RouteSummary'}
+              - type: object
+                required: [moments]
+                properties:
+                  description: {type: [string, 'null']}
+                  moments:
+                    type: array
+                    items: {$ref: '#/components/schemas/Moment'}
+    Unauthorized:
+      description: 令牌缺失或失效，本机记录不应因此停止
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    NotFound:
+      description: 不存在或无权访问，不泄露其他用户的私有资源
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    Invalid:
+      description: 字段、参数或筛选组合不合法
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    Conflict:
+      description: 幂等键对应的请求内容冲突
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    Unavailable:
+      description: 服务暂不可用；不返回伪造空成功结果
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {code: service_unavailable, message: 服务暂不可用，请稍后重试, request_id: example-request}
+  schemas:
+    Health:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: {type: string, const: ok}
+    Error:
+      type: object
+      additionalProperties: false
+      required: [code, message, request_id]
+      properties:
+        code: {type: string}
+        message: {type: string}
+        request_id: {type: string}
+    Position:
+      type: object
+      additionalProperties: false
+      required: [latitude, longitude, coordinate_system]
+      properties:
+        latitude: {type: number, minimum: -90, maximum: 90}
+        longitude: {type: number, minimum: -180, maximum: 180}
+        coordinate_system: {type: string, const: WGS84}
+    RouteSummary:
+      type: object
+      required: [id, title, route_type, publish_status, distance_m, duration_s, measurement_kind, algorithm_version, created_at]
+      properties:
+        id: {type: string, format: uuid}
+        title: {type: string, minLength: 1, maxLength: 200}
+        route_type: {type: string, enum: [plan, actual]}
+        publish_status: {type: string, enum: [private, pending_review, published, rejected, offline]}
+        organize_status: {type: string, enum: [pending, completed], description: 仅 actual 返回}
+        recording_status: {type: string, enum: [recording, paused, completed], description: 仅 actual 返回}
+        cover_url: {type: [string, 'null'], format: uri}
+        distance_m: {type: [number, 'null'], minimum: 0, description: 实测或规划距离；未知为 null，不以零伪装缺失}
+        duration_s: {type: [number, 'null'], minimum: 0}
+        measurement_kind: {type: string, enum: [measured, planned, unavailable]}
+        algorithm_version: {type: [string, 'null'], description: 实测口径标识；黄色位置转移线不计距}
+        created_at: {type: string, format: date-time}
+        started_at: {type: [string, 'null'], format: date-time}
+        ended_at: {type: [string, 'null'], format: date-time}
+    Moment:
+      type: object
+      required: [id, recorded_at, text, position, media_urls]
+      properties:
+        id: {type: string, format: uuid}
+        recorded_at: {type: string, format: date-time}
+        text: {type: [string, 'null']}
+        position:
+          oneOf: [{$ref: '#/components/schemas/Position'}, {type: 'null'}]
+        media_urls: {type: array, items: {type: string, format: uri}}
+    ImportJob:
+      type: object
+      additionalProperties: false
+      required: [id, status, candidates]
+      properties:
+        id: {type: string, format: uuid}
+        status: {type: string, enum: [queued, processing, succeeded, failed]}
+        failure_message: {type: [string, 'null']}
+        candidates:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [candidate_id, name, position]
+            properties:
+              candidate_id: {type: string}
+              name: {type: string}
+              position:
+                oneOf: [{$ref: '#/components/schemas/Position'}, {type: 'null'}]

@@ -25,7 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.R
+import com.citywalk.app.R
 import com.example.data.*
 import com.example.ui.CitywalkUiState
 import com.example.ui.components.RoutePhoto
@@ -463,6 +463,10 @@ fun DiscoverScreen(
                     }
                     item { Spacer(modifier = Modifier.height(12.dp)) }
                 }
+            }
+        } else if (state.discoveryRoutes.none { it.isSharePost }) {
+            item {
+                Text("用户分享尚未接入", modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium)
             }
         } else {
             // 用户分享 Tab：保留模板头像排 + 双列图文瀑布流，点击直达真实走过路线详情
